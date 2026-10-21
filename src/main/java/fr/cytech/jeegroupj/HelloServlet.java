@@ -2,42 +2,38 @@ package fr.cytech.jeegroupj;
 
 import java.io.*;
 
+import fr.cytech.jeegroupj.model.TestModel;
+import fr.cytech.jeegroupj.service.TestModelService;
 import jakarta.servlet.http.*;
 import jakarta.servlet.annotation.*;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
 
 
 @WebServlet(name = "helloServlet", value = "/hello-servlet")
 public class HelloServlet extends HttpServlet {
     private String message;
+    private TestModelService testModelService;
 
     public void init() {
         message = "Hello World!";
+        testModelService = new TestModelService();
     }
 
     public void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
         response.setContentType("text/html");
 
+        if (testModelService.getAllTestModels().isEmpty()) {
+            testModelService.createTestModel("Mathis", 20);
+        }
+
         // Hello
         PrintWriter out = response.getWriter();
         out.println("<html><body>");
         out.println("<h1>" + message + "</h1>");
+        out.println("<ul>");
+        for (TestModel model: testModelService.getAllTestModels()) {
+            out.println("<li>" + model.getName() + " " + model.getAge() + " ans</li>");
+        }
+        out.println("</ul>");
         out.println("</body></html>");
-
-        String url = "jdbc:mysql://localhost:3306/demo_jakarta";
-
-        try (Connection connection = DriverManager.getConnection(
-                url, "jee_j_app", "haddache")) {
-            System.out.println("Connexion MySQL OK");
-        }
-        catch (SQLException e) {
-            System.out.println("MySQL Error");
-            e.printStackTrace(System.out);
-        }
-    }
-
-    public void destroy() {
     }
 }

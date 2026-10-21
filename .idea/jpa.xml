@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="PersistenceUnitSettings">
+    <persistence-units>
+      <persistence-unit moduleName="JEE-Group-J" name="JEEJPU" framework="JPA" ormUnit="JEE-Group-J:JEEJPU" defaultDataSourceId="beb58278-90f6-42a9-bebc-1256b6a3c7ac" />
+    </persistence-units>
+  </component>
+</project>

@@ -5,6 +5,7 @@
              version="3.2">
     <persistence-unit name="JEEJPU" transaction-type="RESOURCE_LOCAL">
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+        <class>fr.cytech.jeegroupj.model.TestModel</class>
         <properties>
             <property name="jakarta.persistence.jdbc.driver" value="com.mysql.jdbc.Driver"/>
             <property name="jakarta.persistence.jdbc.url" value="jdbc:mysql://localhost:3306/jee_j_db?useUnicode=true&amp;characterEncoding=UTF-8&amp;serverTimezone=UTC"/>
