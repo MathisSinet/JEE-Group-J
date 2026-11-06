@@ -1,0 +1,32 @@
+:root {
+    --ag-navy: #15202b;
+    --ag-teal: #0b6e6e;
+    --ag-teal-dark: #085858;
+    --ag-teal-light: #5fd1c0;
+    --ag-bg: #f3f4f8;
+    --ag-text: #15202b;
+    --ag-border: #e1e5ec;
+    --ag-radius: .75rem;
+}
+
+body {
+    background: var(--ag-bg);
+    color: var(--ag-text);
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--ag-teal);
+    --bs-btn-border-color: var(--ag-teal);
+    --bs-btn-hover-bg: var(--ag-teal-dark);
+    --bs-btn-hover-border-color: var(--ag-teal-dark);
+    --bs-btn-active-bg: var(--ag-teal-dark);
+    --bs-btn-active-border-color: var(--ag-teal-dark);
+    font-weight: 600;
+}
+
+.ag-card {
+    background: #fff;
+    border: 1px solid var(--ag-border);
+    border-radius: var(--ag-radius);
+    padding: 1.25rem;
+}
