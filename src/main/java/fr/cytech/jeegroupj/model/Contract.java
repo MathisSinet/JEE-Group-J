@@ -7,7 +7,9 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Entity
 @Table(name = "contract")
@@ -43,6 +45,14 @@ public class Contract {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "insurancetype_id", nullable = false)
     private InsuranceType insuranceType;
+
+    @ManyToMany
+    @JoinTable(
+        name = "contract_coverage",
+        joinColumns = @JoinColumn(name = "contract_id"),
+        inverseJoinColumns = @JoinColumn(name = "coverage_id")
+    )
+    private Set<Coverage> coverages = new HashSet<>();
 
     @OneToMany(mappedBy = "contract")
     private List<Claim> claims = new ArrayList<>();
@@ -121,6 +131,8 @@ public class Contract {
     }
 
     public InsuranceType getInsuranceType() { return insuranceType; }
+
+    public Set<Coverage> getCoverages() { return coverages; }
 
     public List<Claim> getClaims() { return claims; }
 
