@@ -40,7 +40,7 @@ public class UserDAO extends GenericDAO<User> {
             return em.createQuery(jpql, User.class)
                 .setParameter("email", email)
                 .setParameter("password", passwordHash)
-                .getSingleResult();
+                .getSingleResultOrNull();
         }
     }
 
