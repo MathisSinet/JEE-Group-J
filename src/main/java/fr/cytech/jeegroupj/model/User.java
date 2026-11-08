@@ -3,6 +3,9 @@ package fr.cytech.jeegroupj.model;
 import fr.cytech.jeegroupj.model.enums.UserType;
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @Table(name = "user")
 public class User {
@@ -25,6 +28,9 @@ public class User {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private UserType userType;
+
+    @OneToMany(mappedBy = "user")
+    private List<Contract> contracts = new ArrayList<>();
 
     protected User() {
 
@@ -61,4 +67,6 @@ public class User {
     public UserType getUserType() {
         return userType;
     }
+
+    public List<Contract> getContracts() { return contracts; }
 }
