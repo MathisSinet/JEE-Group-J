@@ -55,11 +55,8 @@ public abstract class GenericDAO<T> {
     }
     public T findById(Long id) {
         EntityManager em = JpaUtil.getEntityManager();
-        try {
+        try (em) {
             return findById(em, id);
-        }
-        finally {
-            em.close();
         }
     }
 
@@ -73,11 +70,8 @@ public abstract class GenericDAO<T> {
     public List<T> findAll() {
         EntityManager em = JpaUtil.getEntityManager();
 
-        try {
+        try (em) {
             return findAll(em);
-        }
-        finally {
-            em.close();
         }
     }
 
