@@ -6,6 +6,13 @@
     <persistence-unit name="JEEJPU" transaction-type="RESOURCE_LOCAL">
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
         <class>fr.cytech.jeegroupj.model.TestModel</class>
+        <class>fr.cytech.jeegroupj.model.User</class>
+        <class>fr.cytech.jeegroupj.model.Contract</class>
+        <class>fr.cytech.jeegroupj.model.InsuranceType</class>
+        <class>fr.cytech.jeegroupj.model.Coverage</class>
+        <class>fr.cytech.jeegroupj.model.Payment</class>
+        <class>fr.cytech.jeegroupj.model.Claim</class>
+        <class>fr.cytech.jeegroupj.model.ClaimType</class>
         <properties>
             <property name="jakarta.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver"/>
             <property name="jakarta.persistence.jdbc.url" value="jdbc:mysql://localhost:3306/jee_j_db?useUnicode=true&amp;characterEncoding=UTF-8&amp;serverTimezone=UTC"/>

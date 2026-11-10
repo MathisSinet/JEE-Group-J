@@ -1,5 +1,6 @@
 package fr.cytech.jeegroupj.config;
 
+import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
 
@@ -75,6 +76,14 @@ public final class JpaUtil {
         }
 
         return emf;
+    }
+
+    /**
+     * Get a new entity manager
+     * @return a new entity manager
+     */
+    public static EntityManager getEntityManager() {
+        return getEntityManagerFactory().createEntityManager();
     }
 
     /**
