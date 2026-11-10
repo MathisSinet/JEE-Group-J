@@ -1,0 +1,6 @@
+<%@ page pageEncoding="UTF-8" %>
+<section class="ag-card" aria-labelledby="assistant-card-title">
+    <h2 id="assistant-card-title">Besoin d'aide ?</h2>
+    <p class="ag-muted">L'assistant AssurGest peut vous aider à comprendre vos garanties et vos démarches.</p>
+    <a class="ag-btn ag-btn--primary ag-btn--block" href="${ctx}/client/assistant">Ouvrir l'assistant IA</a>
+</section>

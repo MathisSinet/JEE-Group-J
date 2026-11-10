@@ -1,3 +1,4 @@
+<%@ page pageEncoding="UTF-8" %>
 <footer class="mt-auto py-4 text-center" style="background: var(--ag-navy); color: #8d99a8;">
     <small>&copy; 2026 AssurGest - Projet J2EE CY Tech</small>
 </footer>
