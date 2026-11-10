@@ -1,0 +1,11 @@
+<section class="ag-auth__brand">
+<div class="ag-brand" style="padding:0;font-size:24px">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#5EC4B6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>
+    AssurGest
+</div>
+<div>
+    <h1>Vos contrats, vos garanties et vos sinistres au même endroit.</h1>
+    <p>Consultez vos contrats, déclarez un sinistre en quelques minutes et posez vos questions à l'assistant.</p>
+</div>
+<div style="font-size:14px">Automobile · Habitation · Santé · Voyage · Professionnelle</div>
+</section>
