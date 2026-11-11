@@ -79,4 +79,27 @@ public class UserService {
 
         return dao.save(user);
     }
+
+    /**
+     * Authenticates a user from the given login form params
+     * @param params login form params map
+     * @return the user
+     * @throws FormException if the credentials are invalid
+     */
+    public static User authenticateUser(Map<String, String> params)
+        throws FormException
+    {
+        UserDAO dao = new UserDAO();
+
+        String email = FormService.parseParam(params, "email");
+        String password = FormService.parseParam(params, "password");
+
+        User user = dao.findByEmail(email);
+
+        if (user == null || !PasswordHasher.verify(password, user.getPasswordHash())) {
+            throw new FormException("Adresse mail ou mot de passe invalides.");
+        }
+
+        return user;
+    }
 }

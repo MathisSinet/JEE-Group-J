@@ -84,7 +84,7 @@ public class User {
         return address;
     }
 
-    public String getPassword() {
+    public String getPasswordHash() {
         return password;
     }
 

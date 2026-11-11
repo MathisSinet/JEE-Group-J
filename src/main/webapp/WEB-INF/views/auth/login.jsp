@@ -3,10 +3,13 @@
   Servlet attendue : LoginServlet (GET /login -> affiche cette page, POST /login -> vérifie les identifiants)
 
   Attributs de requête lus (tous optionnels) :
-    erreur   : String  message d'erreur (identifiants incorrects, compte suspendu...)
+    error   : String  message d'erreur (identifiants incorrects, compte suspendu...)
     message  : String  message de succès (ex. "Compte créé, vous pouvez vous connecter.")
     email    : String  e-mail saisi, pour le réafficher après une erreur
 --%>
+<%--@elvariable id="error" type="java.lang.String" --%>
+<%--@elvariable id="message" type="java.lang.String" --%>
+<%--@elvariable id="email" type="java.lang.String" --%>
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="pageTitle" value="Connexion"/>
@@ -24,8 +27,8 @@
             <c:if test="${not empty message}">
                 <div class="ag-alert-success" role="status"><c:out value="${message}"/></div>
             </c:if>
-            <c:if test="${not empty erreur}">
-                <div class="ag-alert-error" role="alert"><c:out value="${erreur}"/></div>
+            <c:if test="${not empty error}">
+                <div class="ag-alert-error" role="alert"><c:out value="${error}"/></div>
             </c:if>
 
             <div class="ag-field">
@@ -36,8 +39,8 @@
             </div>
 
             <div class="ag-field">
-                <label for="motDePasse">Mot de passe</label>
-                <input class="ag-input" id="motDePasse" name="motDePasse" type="password"
+                <label for="password">Mot de passe</label>
+                <input class="ag-input" id="password" name="password" type="password"
                        autocomplete="current-password" required>
             </div>
 
