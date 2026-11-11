@@ -12,10 +12,8 @@
 --%>
 <%--@elvariable id="erreurs" type="java.util.Map<String, String>" --%>
 <%--@elvariable id="form" type="java.util.Map<String, String>" --%>
-<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="pageTitle" value="Créer un compte"/>
-<c:set var="ctx" value="${pageContext.request.contextPath}" />
 <%@ include file="/WEB-INF/views/layout/public-header.jspf" %>
 
 <div class="ag-auth" style="flex:1 1 100%">
