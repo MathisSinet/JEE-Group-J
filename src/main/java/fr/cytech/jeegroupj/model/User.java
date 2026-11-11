@@ -19,8 +19,14 @@ public class User {
     @Column(nullable = false, length = 50)
     private String lastname;
 
-    @Column(nullable = false, length = 50)
+    @Column(nullable = false)
     private String email;
+
+    @Column(length = 50)
+    private String phone;
+
+    @Column
+    private String address;
 
     @Column(nullable = false)
     private String password;
@@ -36,10 +42,20 @@ public class User {
 
     }
 
-    public User(String firstname, String lastname, String email, String password, UserType userType) {
+    public User(
+        String firstname,
+        String lastname,
+        String email,
+        String phone,
+        String address,
+        String password,
+        UserType userType
+    ) {
         this.firstname = firstname;
         this.lastname = lastname;
         this.email = email;
+        this.phone = phone;
+        this.address = address;
         this.password = password;
         this.userType = userType;
     }
@@ -58,6 +74,14 @@ public class User {
 
     public String getEmail() {
         return email;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public String getAddress() {
+        return address;
     }
 
     public String getPassword() {

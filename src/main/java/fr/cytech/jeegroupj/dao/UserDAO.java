@@ -28,18 +28,16 @@ public class UserDAO extends GenericDAO<User> {
     }
 
     /**
-     * Returns the user matching the given credentials
+     * Returns the user matching the given email
      * @param email user email
-     * @param passwordHash user password hash
-     * @return the user, or null if the credentials are invalid
+     * @return the user, or null if no such use exists
      */
-    public User findByCredentials(String email, String passwordHash) {
+    public User findByEmail(String email) {
         EntityManager em = JpaUtil.getEntityManager();
-        String jpql = "SELECT u FROM User u WHERE u.email = :email AND u.password = :password";
+        String jpql = "SELECT u FROM User u WHERE u.email = :email";
         try (em) {
             return em.createQuery(jpql, User.class)
                 .setParameter("email", email)
-                .setParameter("password", passwordHash)
                 .getSingleResultOrNull();
         }
     }

@@ -8,8 +8,9 @@
     email    : String  e-mail saisi, pour le réafficher après une erreur
 --%>
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="pageTitle" value="Connexion"/>
+<c:set var="ctx" value="${pageContext.request.contextPath}" />
 <%@ include file="/WEB-INF/views/layout/public-header.jspf" %>
 
 <div class="ag-auth" style="flex:1 1 100%">
