@@ -35,6 +35,10 @@ public class SessionService {
         session.setAttribute("userId", userId);
     }
 
+    public static boolean exists(HttpServletRequest request) {
+        return getUserId(request) != null;
+    }
+
     public static void destroy(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
 

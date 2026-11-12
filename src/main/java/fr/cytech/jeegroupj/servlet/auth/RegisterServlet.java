@@ -43,7 +43,7 @@ public class RegisterServlet extends HttpServlet {
         }
 
         SessionService.create(req, user.getId());
-        req.getRequestDispatcher("/WEB-INF/views/client/profil.jsp").forward(req, resp);
+        resp.sendRedirect(req.getContextPath() + "/client/dashboard");
     }
 }
 

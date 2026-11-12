@@ -14,7 +14,6 @@ import jakarta.servlet.http.HttpServletResponse;
 
 /** Demo-only controller that renders the client views with in-memory sample data. */
 @WebServlet(urlPatterns = {
-        "/client/dashboard",
         "/client/contrats",
         "/client/contrats/detail",
         "/client/garanties",

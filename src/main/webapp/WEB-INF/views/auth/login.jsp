@@ -10,6 +10,7 @@
 <%--@elvariable id="error" type="java.lang.String" --%>
 <%--@elvariable id="message" type="java.lang.String" --%>
 <%--@elvariable id="email" type="java.lang.String" --%>
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="pageTitle" value="Connexion"/>
 <%@ include file="/WEB-INF/views/layout/public-header.jspf" %>

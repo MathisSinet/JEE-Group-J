@@ -12,6 +12,7 @@
 --%>
 <%--@elvariable id="erreurs" type="java.util.Map<String, String>" --%>
 <%--@elvariable id="form" type="java.util.Map<String, String>" --%>
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="pageTitle" value="Créer un compte"/>
 <%@ include file="/WEB-INF/views/layout/public-header.jspf" %>
