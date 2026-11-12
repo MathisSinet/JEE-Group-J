@@ -1,6 +1,5 @@
 package fr.cytech.jeegroupj.service;
 
-import java.util.HashMap;
 import java.util.Map;
 
 public class FormException extends Exception {
@@ -20,8 +19,6 @@ public class FormException extends Exception {
     }
 
     public Map<String, String> getErrorMap() {
-        Map<String, String> map = new HashMap<>(1);
-        map.put(attributeName != null ? attributeName : "global", getMessage());
-        return map;
+        return Map.of(attributeName != null ? attributeName : "global", getMessage());
     }
 }
