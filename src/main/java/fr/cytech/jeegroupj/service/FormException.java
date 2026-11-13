@@ -31,7 +31,7 @@ public class FormException extends Exception {
 
     /**
      * Invalid attribute
-     * @return the invalid attribute, or null for a non field-realted error
+     * @return the invalid attribute, or null for a non-field-related error
      */
     public String getAttributeName() {
         return attributeName;
