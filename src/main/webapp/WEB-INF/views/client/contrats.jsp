@@ -51,7 +51,7 @@
                         <c:forEach items="${contrats}" var="c">
                             <tr>
                                 <td class="ag-strong"><c:out value="${c.numero}"/></td>
-                                <td><c:out value="${c.typeAssurance.nom}"/></td>
+                                <td><c:out value="${c.typeAssurance}"/></td>
                                 <td><t:fmtDate value="${c.dateDebut}"/></td>
                                 <td><t:fmtDate value="${c.dateFin}"/></td>
                                 <td><t:money value="${c.prime}"/></td>

@@ -1,37 +1,45 @@
+
 package fr.cytech.jeegroupj.service;
 
+import fr.cytech.jeegroupj.dao.ContractDAO;
 import fr.cytech.jeegroupj.dto.ContractSummary;
+import fr.cytech.jeegroupj.model.enums.ContractStatus;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 
 public class ContractService {
 
-    public List<ContractSummary> getContractsByClientId(Long clientId) {
+    private final ContractDAO contractDAO = new ContractDAO();
 
-        // Données temporaires pour tester la fonctionnalité
-        if (!Long.valueOf(1L).equals(clientId)) {
-            return List.of();
+    public List<ContractSummary> getContractsByClientId(
+        Long userId, String statut) {
+
+        Objects.requireNonNull(userId, "Identifiant requis");
+
+        ContractStatus filtre = parseStatut(statut);
+
+        return contractDAO.findByUserId(userId)
+            .stream()
+            .filter(c -> filtre == null
+                || c.getStatus() == filtre)
+            .map(ContractSummary::fromContract)
+            .toList();
+    }
+
+    private ContractStatus parseStatut(String statut) {
+        if (statut == null || statut.isBlank()) {
+            return null;
         }
 
-        return List.of(
-            new ContractSummary(
-                "CT-2026-0142",
-                "Automobile",
-                LocalDate.of(2026, 3, 1),
-                LocalDate.of(2027, 2, 28),
-                new BigDecimal("84.50"),
-                "ACTIF"
-            ),
-            new ContractSummary(
-                "CT-2026-0143",
-                "Habitation",
-                LocalDate.of(2026, 1, 15),
-                LocalDate.of(2027, 1, 14),
-                new BigDecimal("32.10"),
-                "ACTIF"
-            )
-        );
+        return switch (statut) {
+            case "EN_ATTENTE" -> ContractStatus.PENDING;
+            case "ACTIF" -> ContractStatus.ACTIVE;
+            case "SUSPENDU" -> ContractStatus.SUSPENDED;
+            case "EXPIRE" -> ContractStatus.EXPIRED;
+            case "RESILIE" -> ContractStatus.TERMINATED;
+            default -> throw new IllegalArgumentException(
+                "Statut invalide");
+        };
     }
 }
