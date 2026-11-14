@@ -1,0 +1,23 @@
+
+<%@ page pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<nav class="ag-sidebar" aria-label="Navigation admin">
+    <div class="ag-brand ag-brand--with-role">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5EC4B6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>
+        AssurGest
+    </div>
+    <div class="ag-role-label">Espace administrateur</div>
+
+    <a class="ag-nav-link ${activeMenu eq 'dashboard' ? 'is-active' : ''}" href="${ctx}/admin/dashboard" ${activeMenu eq 'dashboard' ? 'aria-current="page"' : ''}>Tableau de bord</a>
+    <a class="ag-nav-link ${activeMenu eq 'utilisateurs' ? 'is-active' : ''}" href="${ctx}/admin/utilisateurs" ${activeMenu eq 'utilisateurs' ? 'aria-current="page"' : ''}>Utilisateurs</a>
+    <a class="ag-nav-link ${activeMenu eq 'types-assurance' ? 'is-active' : ''}" href="${ctx}/admin/types-assurance" ${activeMenu eq 'types-assurance' ? 'aria-current="page"' : ''}>Types d'assurance</a>
+    <a class="ag-nav-link ${activeMenu eq 'contrats' ? 'is-active' : ''}" href="${ctx}/admin/contrats" ${activeMenu eq 'contrats' ? 'aria-current="page"' : ''}>Contrats</a>
+    <a class="ag-nav-link ${activeMenu eq 'sinistres' ? 'is-active' : ''}" href="${ctx}/admin/sinistres" ${activeMenu eq 'sinistres' ? 'aria-current="page"' : ''}>Sinistres</a>
+
+    <div class="ag-sidebar-spacer"></div>
+    <div class="ag-sidebar-user">
+        <strong><c:out value="${sessionScope.utilisateur.prenom} ${sessionScope.utilisateur.nom}"/></strong>
+        Administrateur
+        <a href="${ctx}/logout">Se déconnecter</a>
+    </div>
+</nav>
