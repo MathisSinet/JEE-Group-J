@@ -25,6 +25,9 @@ public class Payment {
     @Column(nullable = false)
     private LocalDate date;
 
+    @Column
+    private LocalDate dueDate;
+
     @Enumerated(EnumType.STRING)
     @Column
     private PaymentMethod method;
@@ -44,12 +47,14 @@ public class Payment {
     public Payment(
         BigDecimal amount,
         LocalDate date,
+        LocalDate dueDate,
         PaymentMethod method,
         PaymentStatus status,
         Contract contract
     ) {
         this.amount = amount;
         this.date = date;
+        this.dueDate = date;
         this.method = method;
         this.status = status;
         this.contract = contract;
@@ -58,6 +63,7 @@ public class Payment {
     public Payment(
         Double amount,
         LocalDate date,
+        LocalDate dueDate,
         PaymentMethod method,
         PaymentStatus status,
         Contract contract
@@ -65,6 +71,7 @@ public class Payment {
         this(
             BigDecimal.valueOf(amount).setScale(2, RoundingMode.HALF_EVEN),
             date,
+            dueDate,
             method,
             status,
             contract
@@ -74,10 +81,11 @@ public class Payment {
     public Payment(
         BigDecimal amount,
         LocalDate date,
+        LocalDate dueDate,
         PaymentStatus status,
         Contract contract
     ) {
-        this(amount, date, null, status, contract);
+        this(amount, date, dueDate, null, status, contract);
     }
 
     public Long getId() {
@@ -90,6 +98,10 @@ public class Payment {
 
     public LocalDate getDate() {
         return date;
+    }
+
+    public LocalDate getDueDate() {
+        return dueDate;
     }
 
     public PaymentMethod getMethod() {
