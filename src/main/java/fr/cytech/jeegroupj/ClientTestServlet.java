@@ -71,7 +71,7 @@ public class ClientTestServlet extends HttpServlet {
                 request.setAttribute("client", client());
                 request.setAttribute("erreurs", Map.of());
                 request.setAttribute("erreursMdp", Map.of());
-                yield "profil.jsp";
+                yield "profile.jsp";
             }
             case "/client/sinistres/nouveau" -> {
                 request.setAttribute("contratsActifs", List.of(contract()));

@@ -5,9 +5,9 @@
 
   Attributs de requête lus (tous optionnels) :
     erreurs : Map<String,String>  erreurs de validation par champ.
-              Clés : firstName, lastName, email, phone, address, password, passwordConfirm, global
+              Clés : firstname, lastname, email, phone, address, password, passwordConfirm, global
     form    : Map<String,String> (ou bean) valeurs saisies à réafficher.
-              Clés : firstName, lastName, email, phone, address
+              Clés : firstname, lastname, email, phone, address
     (les mots de passe ne sont jamais réaffichés)
 --%>
 <%--@elvariable id="erreurs" type="java.util.Map<String, String>" --%>
@@ -34,19 +34,19 @@
 
             <div class="ag-form-grid">
                 <div class="ag-field">
-                    <label for="firstName">Prénom</label>
-                    <input class="ag-input ${not empty erreurs.firstName ? 'is-invalid' : ''}" id="firstName" name="firstName" type="text"
-                           value="<c:out value='${form.firstName}'/>" autocomplete="given-name" required maxlength="60"
-                    ${not empty erreurs.firstName ? 'aria-invalid="true" aria-describedby="firstName-err"' : ''}>
-                    <c:if test="${not empty erreurs.firstName}"><span class="ag-error-text" id="firstName-err"><c:out value="${erreurs.firstName}"/></span></c:if>
+                    <label for="firstname">Prénom</label>
+                    <input class="ag-input ${not empty erreurs.firstname ? 'is-invalid' : ''}" id="firstname" name="firstname" type="text"
+                           value="<c:out value='${form.firstname}'/>" autocomplete="given-name" required maxlength="60"
+                    ${not empty erreurs.firstname ? 'aria-invalid="true" aria-describedby="firstname-err"' : ''}>
+                    <c:if test="${not empty erreurs.firstname}"><span class="ag-error-text" id="firstname-err"><c:out value="${erreurs.firstname}"/></span></c:if>
                 </div>
 
                 <div class="ag-field">
-                    <label for="lastName">Nom</label>
-                    <input class="ag-input ${not empty erreurs.lastName ? 'is-invalid' : ''}" id="lastName" name="lastName" type="text"
-                           value="<c:out value='${form.lastName}'/>" autocomplete="family-name" required maxlength="60"
-                    ${not empty erreurs.lastName ? 'aria-invalid="true" aria-describedby="lastName-err"' : ''}>
-                    <c:if test="${not empty erreurs.lastName}"><span class="ag-error-text" id="lastName-err"><c:out value="${erreurs.lastName}"/></span></c:if>
+                    <label for="lastname">Nom</label>
+                    <input class="ag-input ${not empty erreurs.lastname ? 'is-invalid' : ''}" id="lastname" name="lastname" type="text"
+                           value="<c:out value='${form.lastname}'/>" autocomplete="family-name" required maxlength="60"
+                    ${not empty erreurs.lastname ? 'aria-invalid="true" aria-describedby="lastname-err"' : ''}>
+                    <c:if test="${not empty erreurs.lastname}"><span class="ag-error-text" id="lastname-err"><c:out value="${erreurs.lastname}"/></span></c:if>
                 </div>
             </div>
 
