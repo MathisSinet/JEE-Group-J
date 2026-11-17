@@ -87,27 +87,31 @@ public class ContractDAO extends GenericDAO<Contract> {
         }
     }
 
-    public Contract findByIdWithDetails(Long id ){
+    public Contract findByIdWithDetails(Long id){
         EntityManager em = JpaUtil.getEntityManager();
         String jpql1 = "SELECT c FROM Contract c "
             + "JOIN FETCH c.coverages "
             + "WHERE c.id = :id";
         String jpql2 = "SELECT c FROM Contract c "
-            + "JOIN FETCH c.payments "
+            + "LEFT JOIN FETCH c.payments "
             + "WHERE c.id = :id";
         String jpql3 = "SELECT c FROM Contract c "
-            + "JOIN FETCH c.claims "
+            + "LEFT JOIN FETCH c.claims "
             + "WHERE c.id = :id";
         try (em) {
-            em.createQuery(jpql1, Contract.class)
+            Contract contract = em.createQuery(jpql1, Contract.class)
                 .setParameter("id", id)
                 .getSingleResultOrNull();
+
             em.createQuery(jpql2, Contract.class)
                 .setParameter("id", id)
                 .getSingleResultOrNull();
-            return em.createQuery(jpql3, Contract.class)
+
+            em.createQuery(jpql3, Contract.class)
                 .setParameter("id", id)
                 .getSingleResultOrNull();
+
+            return contract;
         }
     }
 }

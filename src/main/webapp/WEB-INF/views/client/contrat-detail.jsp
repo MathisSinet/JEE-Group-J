@@ -5,9 +5,10 @@
   Attributs de requête :
     contrat    : Contrat  champs : id, numero, typeAssurance.nom, dateDebut, dateFin, prime, statut,
                           garanties (List<Garantie> : nom, description)
-    paiements  : List<Paiement>  paiements du contrat : date, montant, modePaiement, statut
+    payments  : List<Paiement>  payments du contrat : date, montant, modePaiement, statut
     sinistres  : List<Sinistre>  sinistres du contrat : id, numero, dateSinistre, typeSinistre, statut
 --%>
+<%--@elvariable id="payments" type="java.util.List" --%>
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
@@ -57,18 +58,18 @@
         <section class="ag-card ag-card--table" style="flex:1 1 380px;min-width:0">
             <h2>Paiements</h2>
             <c:choose>
-                <c:when test="${empty paiements}"><p class="ag-empty">Aucun paiement pour ce contrat.</p></c:when>
+                <c:when test="${empty payments}"><p class="ag-empty">Aucun paiement pour ce contrat.</p></c:when>
                 <c:otherwise>
                     <div class="ag-table-wrap">
                         <table class="ag-table" style="min-width:420px">
                             <thead><tr><th>Date</th><th>Montant</th><th>Mode</th><th>Statut</th></tr></thead>
                             <tbody>
-                            <c:forEach items="${paiements}" var="p">
+                            <c:forEach items="${payments}" var="p">
                                 <tr>
                                     <td><t:fmtDate value="${p.date}"/></td>
-                                    <td><t:money value="${p.montant}"/></td>
-                                    <td><c:out value="${p.modePaiement}"/></td>
-                                    <td><t:statusBadge value="${p.statut}"/></td>
+                                    <td><t:money value="${p.amount}"/></td>
+                                    <td><c:out value="${p.method}"/></td>
+                                    <td><t:statusBadge value="${p.status}"/></td>
                                 </tr>
                             </c:forEach>
                             </tbody>

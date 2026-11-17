@@ -74,6 +74,7 @@ public class ContractDetailServlet extends HttpServlet {
         // Send data to the JSP.
         request.setAttribute("contract", contract);
 
+        System.out.println(contract.getPayment().size());
         // Related data will be implemented later.
         request.setAttribute(
             "payments", contract.getPayment());
