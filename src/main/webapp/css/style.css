@@ -160,3 +160,8 @@ body {
 .ag-badge-suspendu   { background: #e6e9ef; color: #4b5563; }
 .ag-badge-expire     { background: #ece6dd; color: #6b5a3c; }
 .ag-badge-resilie    { background: #fbe0dd; color: #9b2c22; }
+.ag-badge-declare    { background: #e0e7ff; color: #3730a3; }
+.ag-badge-en_analyse { background: #fdebc8; color: #8a5a00; }
+.ag-badge-accepte    { background: #d9f0ea; color: #0b5c4d; }
+.ag-badge-refuse     { background: #fbe0dd; color: #9b2c22; }
+.ag-badge-indemnise  { background: #ede9fe; color: #5b21b6; }
