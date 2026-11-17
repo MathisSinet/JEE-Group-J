@@ -1,0 +1,89 @@
+package fr.cytech.jeegroupj.dao;
+
+import fr.cytech.jeegroupj.config.JpaUtil;
+import fr.cytech.jeegroupj.model.Contract;
+import fr.cytech.jeegroupj.model.enums.ContractStatus;
+import jakarta.persistence.EntityManager;
+
+import java.util.List;
+
+public class ContractDAO extends GenericDAO<Contract> {
+    public ContractDAO() {
+        super(Contract.class);
+    }
+
+    /**
+     * Returns true if a contract with the given contract number exists
+     * @param num number
+     * @return true if a contract with the given contract number exists
+     */
+    public boolean contractNumberExists(Long num) {
+        EntityManager em = JpaUtil.getEntityManager();
+        String jpql = "SELECT COUNT(c) FROM Contract c WHERE contractNumber = :num";
+        try (em) {
+            return em.createQuery(jpql, Long.class)
+                .setParameter("num", num)
+                .getSingleResult() > 0L;
+        }
+    }
+
+    /**
+     * Returns a contract from a contract number, or null if it doesn't exist
+     * @param contractNumber contract number
+     * @return the contract or null if it doesn't exist
+     */
+    public Contract findByContractNumber(Long contractNumber) {
+        EntityManager em = JpaUtil.getEntityManager();
+        String jpql = "SELECT c FROM Contract c WHERE c.contractNumber = :num";
+        try (em) {
+            return em.createQuery(jpql, Contract.class)
+                .setParameter("num", contractNumber)
+                .getSingleResultOrNull();
+        }
+    }
+
+    /**
+     * Returns all contracts from a given user
+     * @param userId user id
+     * @return all contracts from the user
+     */
+    public List<Contract> findByUserId(Long userId) {
+        EntityManager em = JpaUtil.getEntityManager();
+        String jpql = "SELECT c FROM Contract c WHERE c.user.id = :userId";
+        try (em) {
+            return em.createQuery(jpql, Contract.class)
+                .setParameter("userId", userId)
+                .getResultList();
+        }
+    }
+
+    /**
+     * Returns all contracts from a given insurance type
+     * @param insuranceTypeId insurance type id
+     * @return all contracts from the insurance type
+     */
+    public List<Contract> findByInsuranceType(Long insuranceTypeId) {
+        EntityManager em = JpaUtil.getEntityManager();
+        String jpql = "SELECT c FROM Contract c WHERE c.insuranceType.id = :insuranceType";
+        try (em) {
+            return em.createQuery(jpql, Contract.class)
+                .setParameter("insuranceType", insuranceTypeId)
+                .getResultList();
+        }
+    }
+
+    /**
+     * Returns all contracts with a given status
+     * @param status status
+     * @return all contracts with the status
+     */
+    public List<Contract> findByStatus(ContractStatus status) {
+        EntityManager em = JpaUtil.getEntityManager();
+        String jpql = "SELECT c FROM Contract c WHERE c.status = :status";
+        try (em) {
+            return em.createQuery(jpql, Contract.class)
+                .setParameter("status", status)
+                .getResultList();
+        }
+    }
+}
