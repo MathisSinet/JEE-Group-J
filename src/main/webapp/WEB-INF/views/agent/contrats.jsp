@@ -63,7 +63,7 @@
                             <td>01/03/26 – 28/02/27</td><td>84,50 €/mois</td>
                             <td><span class="ag-badge ag-badge-actif">ACTIF</span></td>
                             <td class="text-nowrap">
-                                <a class="btn btn-sm btn-outline-secondary" href="#">Modifier</a>
+                                <a class="btn btn-sm btn-outline-secondary" href="${ctx}/agent/contrats/modifier?id=1">Modifier</a>
                                 <a class="btn btn-sm btn-outline-secondary" href="#">Suspendre</a>
                                 <a class="btn btn-sm btn-outline-danger" href="#">Résilier</a>
                             </td>
