@@ -13,7 +13,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-
+import fr.cytech.jeegroupj.model.enums.UserType;
 /** Displays the login JSP for route testing; authentication is not implemented. */
 @WebServlet(name = "loginServlet", urlPatterns = "/login")
 public class LoginServlet extends HttpServlet {
@@ -22,8 +22,9 @@ public class LoginServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
         throws ServletException, IOException {
-        if (SessionService.exists(request)) {
-            response.sendRedirect("/client/dashboard");
+        User user = SessionService.getUser(request);
+        if (user != null) {
+            redirectByRole(request, response, user);
             return;
         }
         request.getRequestDispatcher(JSP).forward(request, response);
@@ -49,6 +50,30 @@ public class LoginServlet extends HttpServlet {
         }
 
         SessionService.create(req, user.getId());
-        resp.sendRedirect(req.getContextPath() + "/client/dashboard");
+        redirectByRole(req, resp, user);
     }
+
+    /**
+     * Redirects the user according to their role.
+     */
+    private void redirectByRole(
+        HttpServletRequest request,
+        HttpServletResponse response,
+        User user) throws IOException {
+
+        String path;
+
+        if (user.getUserType() == UserType.AGENT) {
+            path = "/agent/contrats";
+        }
+        else if (user.getUserType() == UserType.CLIENT) {
+            path = "/client/dashboard";
+        }
+        else {
+            // Temporary destination until the admin page is ready.
+            path = "/";
+        }
+        response.sendRedirect(request.getContextPath() + path);
+    }
+
 }

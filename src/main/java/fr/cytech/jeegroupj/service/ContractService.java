@@ -9,6 +9,9 @@ import fr.cytech.jeegroupj.model.Contract;
 import java.util.List;
 import java.util.Objects;
 
+import java.util.ArrayList;
+import fr.cytech.jeegroupj.model.enums.ContractStatus;
+
 public class ContractService {
 
     private final ContractDAO contractDAO = new ContractDAO();
@@ -52,6 +55,77 @@ public class ContractService {
 
         return contractDAO.findByIdWithDetails(
             contractId, userId);
+    }
+
+    /**
+     * Returns all contracts for the agent view.
+     */
+    public List<Contract> getAllContracts() {
+        return contractDAO.findAll();
+    }
+
+
+    /**
+     * Searches contracts using optional filters.
+     */
+    public List<Contract> searchContracts(
+        String query,
+        String status,
+        String insuranceType) {
+
+        List<Contract> results = new ArrayList<>();
+
+        // Prepare the search text.
+        String search = "";
+
+        if (query != null) {
+            search = query.trim().toLowerCase();
+        }
+
+        // Convert the selected status.
+        ContractStatus selectedStatus = null;
+
+        if (status != null && !status.isBlank()) {
+            selectedStatus = ContractStatus.valueOf(status);
+        }
+
+        // Retrieve all contracts from the database.
+        List<Contract> contracts = contractDAO.findAll();
+
+        for (Contract contract : contracts) {
+
+            // Search by contract number or client name.
+            String contractNumber =
+                String.valueOf(contract.getContractNumber());
+
+            String clientName =
+                (contract.getUser().getFirstname() + " "
+                    + contract.getUser().getLastname()).toLowerCase();
+
+            if (!search.isEmpty()
+                && !contractNumber.contains(search)
+                && !clientName.contains(search)) {
+                continue;
+            }
+
+            // Filter by status.
+            if (selectedStatus != null
+                && contract.getStatus() != selectedStatus) {
+                continue;
+            }
+
+            // Filter by insurance type.
+            if (insuranceType != null
+                && !insuranceType.isBlank()
+                && !contract.getInsuranceType().getName()
+                .equalsIgnoreCase(insuranceType)) {
+                continue;
+            }
+
+            results.add(contract);
+        }
+
+        return results;
     }
 
 
