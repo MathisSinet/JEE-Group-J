@@ -1,13 +1,10 @@
 
 package fr.cytech.jeegroupj.dto;
 
-import fr.cytech.jeegroupj.model.Claim;
 import fr.cytech.jeegroupj.model.Contract;
-import fr.cytech.jeegroupj.model.Payment;
 
 import java.math.BigDecimal;
 import java.util.Date;
-import java.util.List;
 
 public record ContractSummary(
     Long id,
@@ -16,9 +13,7 @@ public record ContractSummary(
     Date startDate,
     Date endDate,
     BigDecimal premium,
-    String status,
-    List<Payment> payments,
-    List<Claim> claims
+    String status
 ) {
 
     public static ContractSummary fromContract(Contract contract) {
@@ -39,9 +34,7 @@ public record ContractSummary(
             java.sql.Date.valueOf(contract.getStartDate()),
             java.sql.Date.valueOf(contract.getEndDate()),
             contract.getPremium(),
-            displayStatus,
-            contract.getPayments(),
-            contract.getClaims()
+            displayStatus
 
         );
     }
@@ -76,11 +69,4 @@ public record ContractSummary(
         return status;
     }
 
-    public List<Claim> getClaims() {
-        return claims;
-    }
-
-    public List<Payment> getPayment() {
-        return payments;
-    }
 }

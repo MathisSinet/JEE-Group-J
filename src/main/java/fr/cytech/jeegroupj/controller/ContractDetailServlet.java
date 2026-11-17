@@ -12,9 +12,9 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import fr.cytech.jeegroupj.model.Contract;
 
 import java.io.IOException;
-import java.util.Collections;
 
 @WebServlet("/client/contrats/detail")
 public class ContractDetailServlet extends HttpServlet {
@@ -61,25 +61,25 @@ public class ContractDetailServlet extends HttpServlet {
             return;
         }
 
-        // Find the contract belonging to this user.
-        ContractSummary contract =
-            contractService.getContractDetail(
-                contractId, user.getId());
+        // Find the contract belonging to the current user.
+        Contract contract = contractService.getContractDetail(
+            contractId, user.getId());
 
         if (contract == null) {
             response.sendError(404);
             return;
         }
 
-        // Send data to the JSP.
-        request.setAttribute("contract", contract);
+        // Send the contract information to the JSP.
+        request.setAttribute(
+            "contract",
+            ContractSummary.fromContract(contract)
+        );
 
-        System.out.println(contract.getPayment().size());
-        // Related data will be implemented later.
-        request.setAttribute(
-            "payments", contract.getPayment());
-        request.setAttribute(
-            "claims", contract.getClaims());
+        // Send related data to the JSP.
+        request.setAttribute("coverages", contract.getCoverages());
+        request.setAttribute("payments", contract.getPayments());
+        request.setAttribute("claims", contract.getClaims());
 
         // Display the JSP.
         request.getRequestDispatcher(

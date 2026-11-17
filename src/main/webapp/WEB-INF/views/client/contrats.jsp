@@ -25,11 +25,11 @@
 
     <form class="ag-filters" action="${ctx}/client/contrats" method="get">
         <div class="ag-field">
-            <label for="statut">Statut</label>
-            <select class="ag-select" id="statut" name="statut">
+            <label for="status">Statut</label>
+            <select class="ag-select" id="status" name="status">
                 <option value="">Tous</option>
                 <c:forEach items="${['EN_ATTENTE','ACTIF','SUSPENDU','EXPIRE','RESILIE']}" var="s">
-                    <option value="${s}" ${param.statut eq s ? 'selected' : ''}>${s eq 'RESILIE' ? 'RÉSILIÉ' : s}</option>
+                    <option value="${s}" ${param.status eq s ? 'selected' : ''}>${s eq 'RESILIE' ? 'RÉSILIÉ' : s}</option>
                 </c:forEach>
             </select>
         </div>

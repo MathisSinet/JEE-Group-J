@@ -44,22 +44,15 @@ public class ContractService {
         };
     }
 
+
     /**
-     * Returns a contract owned by the specified user.
+     * Returns the details of a contract owned by a user.
      */
-    public ContractSummary getContractDetail(
-        Long contractId, Long userId) {
-        Contract contract = contractDAO.findByIdWithDetails(contractId);
+    public Contract getContractDetail(Long contractId, Long userId) {
 
-        if (contract == null) {
-            return null;
-        }
-
-        if (!contract.getUser().getId().equals(userId)) {
-            return null;
-        }
-
-        return ContractSummary.fromContract(contract);
+        return contractDAO.findByIdWithDetails(
+            contractId, userId);
     }
+
 
 }

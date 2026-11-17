@@ -87,31 +87,34 @@ public class ContractDAO extends GenericDAO<Contract> {
         }
     }
 
-    public Contract findByIdWithDetails(Long id){
-        EntityManager em = JpaUtil.getEntityManager();
-        String jpql1 = "SELECT c FROM Contract c "
-            + "JOIN FETCH c.coverages "
-            + "WHERE c.id = :id";
-        String jpql2 = "SELECT c FROM Contract c "
-            + "LEFT JOIN FETCH c.payments "
-            + "WHERE c.id = :id";
-        String jpql3 = "SELECT c FROM Contract c "
-            + "LEFT JOIN FETCH c.claims "
-            + "WHERE c.id = :id";
-        try (em) {
-            Contract contract = em.createQuery(jpql1, Contract.class)
-                .setParameter("id", id)
-                .getSingleResultOrNull();
 
-            em.createQuery(jpql2, Contract.class)
-                .setParameter("id", id)
-                .getSingleResultOrNull();
+    /**
+     * Finds a contract owned by a user and loads its details.
+     */
+    public Contract findByIdWithDetails(Long contractId, Long userId) {
+        EntityManager entityManager = JpaUtil.getEntityManager();
+        try (entityManager) {
+            String jpql = "SELECT c FROM Contract c "
+                + "WHERE c.id = :contractId "
+                + "AND c.user.id = :userId";
 
-            em.createQuery(jpql3, Contract.class)
-                .setParameter("id", id)
-                .getSingleResultOrNull();
-
+            Contract contract = entityManager
+                .createQuery(jpql, Contract.class)
+                .setParameter("contractId", contractId)
+                .setParameter("userId", userId)
+                .getResultStream()
+                .findFirst()
+                .orElse(null);
+            if (contract != null) {
+                // Load related data before closing the EntityManager.
+                contract.getCoverages().size();
+                contract.getPayments().size();
+                for (var claim : contract.getClaims()) {
+                    claim.getClaimType().getName();
+                }
+            }
             return contract;
         }
     }
+
 }

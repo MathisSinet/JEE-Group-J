@@ -40,19 +40,30 @@
         </dl>
     </section>
 
-    <section class="ag-card">
-        <h2>Garanties</h2>
-        <c:choose>
-            <c:when test="${empty contrat.garanties}"><p class="ag-empty">Aucune garantie associée à ce contrat.</p></c:when>
-            <c:otherwise>
-                <ul class="ag-list">
-                    <c:forEach items="${contrat.garanties}" var="g">
-                        <li><strong><c:out value="${g.nom}"/></strong><span class="ag-muted"><c:out value="${g.description}"/></span></li>
-                    </c:forEach>
-                </ul>
-            </c:otherwise>
-        </c:choose>
-    </section>
+        <section class="ag-card">
+            <h2>Garanties</h2>
+            <c:choose>
+                <c:when test="${empty coverages}">
+                    <p class="ag-empty">
+                        Aucune garantie associée à ce contrat.
+                    </p>
+                </c:when>
+                <c:otherwise>
+                    <ul class="ag-list">
+                        <c:forEach items="${coverages}" var="coverage">
+                            <li>
+                                <strong>
+                                    <c:out value="${coverage.name}"/>
+                                </strong>
+                                <span class="ag-muted">
+                            <c:out value="${coverage.description}"/>
+                        </span>
+                            </li>
+                        </c:forEach>
+                    </ul>
+                </c:otherwise>
+            </c:choose>
+        </section>
 
     <div class="ag-row">
         <section class="ag-card ag-card--table" style="flex:1 1 380px;min-width:0">
@@ -64,14 +75,48 @@
                         <table class="ag-table" style="min-width:420px">
                             <thead><tr><th>Date</th><th>Montant</th><th>Mode</th><th>Statut</th></tr></thead>
                             <tbody>
-                            <c:forEach items="${payments}" var="p">
+
+                            <c:forEach items="${payments}" var="payment">
                                 <tr>
-                                    <td><t:fmtDate value="${p.date}"/></td>
-                                    <td><t:money value="${p.amount}"/></td>
-                                    <td><c:out value="${p.method}"/></td>
-                                    <td><t:statusBadge value="${p.status}"/></td>
+                                    <td>
+                                        <t:fmtDate value="${payment.date}"/>
+                                    </td>
+                                    <td>
+                                        <t:money value="${payment.amount}"/>
+                                    </td>
+                                    <td>
+                                        <c:choose>
+                                            <c:when test="${payment.method eq 'TRANSFER'}">
+                                                Virement
+                                            </c:when>
+                                            <c:when test="${payment.method eq 'CHECK'}">
+                                                Chèque
+                                            </c:when>
+                                            <c:when test="${payment.method eq 'CASH'}">
+                                                Espèces
+                                            </c:when>
+                                            <c:otherwise>
+                                                Non renseigné
+                                            </c:otherwise>
+                                        </c:choose>
+                                    </td>
+
+                                    <td>
+                                        <c:choose>
+                                            <c:when test="${payment.status eq 'DONE'}">
+                                                <t:statusBadge value="EFFECTUE"/>
+                                            </c:when>
+                                            <c:when test="${payment.status eq 'LATE'}">
+                                                <t:statusBadge value="EN_RETARD"/>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <t:statusBadge value="EN_ATTENTE"/>
+                                            </c:otherwise>
+                                        </c:choose>
+                                    </td>
                                 </tr>
                             </c:forEach>
+
                             </tbody>
                         </table>
                     </div>
@@ -82,21 +127,49 @@
         <section class="ag-card ag-card--table" style="flex:1 1 380px;min-width:0">
             <h2>Sinistres liés</h2>
             <c:choose>
-                <c:when test="${empty sinistres}"><p class="ag-empty">Aucun sinistre déclaré sur ce contrat.</p></c:when>
+                <c:when test="${empty claims}"><p class="ag-empty">Aucun sinistre déclaré sur ce contrat.</p></c:when>
                 <c:otherwise>
                     <div class="ag-table-wrap">
                         <table class="ag-table" style="min-width:420px">
                             <thead><tr><th>N°</th><th>Date</th><th>Type</th><th>Statut</th><th><span class="ag-sr-only">Action</span></th></tr></thead>
                             <tbody>
-                            <c:forEach items="${sinistres}" var="s">
+
+                            <c:forEach items="${claims}" var="claim">
                                 <tr>
-                                    <td class="ag-strong"><c:out value="${s.numero}"/></td>
-                                    <td><t:fmtDate value="${s.dateSinistre}"/></td>
-                                    <td><c:out value="${s.typeSinistre}"/></td>
-                                    <td><t:statusBadge value="${s.statut}"/></td>
-                                    <td><a class="ag-link" href="${ctx}/client/sinistres/detail?id=${s.id}">Voir</a></td>
+                                    <td class="ag-strong">
+                                        <c:out value="${claim.id}"/>
+                                    </td>
+
+                                    <td>
+                                        <t:fmtDate value="${claim.date}"/>
+                                    </td>
+
+                                    <td>
+                                        <c:out value="${claim.claimType.name}"/>
+                                    </td>
+
+                                    <td>
+                                        <c:choose>
+                                            <c:when test="${claim.status eq 'DECLARED'}">
+                                                <t:statusBadge value="DECLARE"/>
+                                            </c:when>
+                                            <c:when test="${claim.status eq 'ANALYZED'}">
+                                                <t:statusBadge value="EN_ANALYSE"/>
+                                            </c:when>
+                                            <c:when test="${claim.status eq 'ACCEPTED'}">
+                                                <t:statusBadge value="ACCEPTE"/>
+                                            </c:when>
+                                            <c:when test="${claim.status eq 'REFUSED'}">
+                                                <t:statusBadge value="REFUSE"/>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <t:statusBadge value="INDEMNISE"/>
+                                            </c:otherwise>
+                                        </c:choose>
+                                    </td>
                                 </tr>
                             </c:forEach>
+
                             </tbody>
                         </table>
                     </div>

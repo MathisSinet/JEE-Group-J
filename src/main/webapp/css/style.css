@@ -314,6 +314,8 @@ body.ag-body {
 .ag-badge--CLIENT      { background: #E3ECFA; color: #1F3F7A; }
 .ag-badge--AGENT       { background: #DDF1EC; color: #0B5345; }
 .ag-badge--ADMIN       { background: #E6E0F5; color: #3F2A7A; }
+.ag-badge--EFFECTUE    { background: #DDF1EC; color: #0B5345; }
+.ag-badge--EN_RETARD   { background: #FBE3E0; color: #8A1F17; }
 
 .ag-chip {
     display: inline-block; padding: 6px 12px; border-radius: 999px;
