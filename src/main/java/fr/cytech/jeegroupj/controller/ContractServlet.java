@@ -1,5 +1,5 @@
 
-package fr.cytech.jeegroupj.servlet.client;
+package fr.cytech.jeegroupj.controller;
 
 import fr.cytech.jeegroupj.model.User;
 import fr.cytech.jeegroupj.model.enums.UserType;
@@ -42,11 +42,12 @@ public class ContractServlet extends HttpServlet {
 
         try {
             request.setAttribute(
-                "contrats",
+                "contracts",
                 contractService.getContractsByClientId(
                     user.getId(),
-                    request.getParameter("statut"))
+                    request.getParameter("status"))
             );
+
         } catch (IllegalArgumentException e) {
             response.sendError(
                 HttpServletResponse.SC_BAD_REQUEST,

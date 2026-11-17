@@ -11,7 +11,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
-<c:set var="pageTitle" value="Contrat ${contrat.numero}"/>
+<c:set var="pageTitle" value="Contrat ${contract.contractNumber}"/>
 <c:set var="activeMenu" value="contrats"/>
 <%@ include file="/WEB-INF/views/layout/header.jspf" %>
 <%@ include file="/WEB-INF/views/layout/sidebar-client.jspf" %>
@@ -19,11 +19,11 @@
 <main class="ag-main">
     <header class="ag-page-header">
         <div>
-            <p class="ag-breadcrumb"><a href="${ctx}/client/contrats">Mes contrats</a> / <c:out value="${contrat.numero}"/></p>
-            <h1>Contrat <c:out value="${contrat.numero}"/> <t:statusBadge value="${contrat.statut}"/></h1>
+            <p class="ag-breadcrumb"><a href="${ctx}/client/contrats">Mes contrats</a> / <c:out value="${contract.contractNumber}"/></p>
+            <h1>Contrat <c:out value="${contract.contractNumber}"/> <t:statusBadge value="${contract.status}"/></h1>
         </div>
-        <c:if test="${contrat.statut.toString() eq 'ACTIF'}">
-            <a class="ag-btn ag-btn--primary" href="${ctx}/client/sinistres/nouveau?contratId=${contrat.id}">Déclarer un sinistre</a>
+        <c:if test="${contract.status eq 'ACTIF'}">
+            <a class="ag-btn ag-btn--primary" href="${ctx}/client/sinistres/nouveau?contratId=${contract.id}">Déclarer un sinistre</a>
         </c:if>
     </header>
 
@@ -32,10 +32,10 @@
     <section class="ag-card">
         <h2>Informations</h2>
         <dl class="ag-dl">
-            <div><dt>Type d'assurance</dt><dd><c:out value="${contrat.typeAssurance.nom}"/></dd></div>
-            <div><dt>Date de début</dt><dd><t:fmtDate value="${contrat.dateDebut}"/></dd></div>
-            <div><dt>Date de fin</dt><dd><t:fmtDate value="${contrat.dateFin}"/></dd></div>
-            <div><dt>Prime</dt><dd><t:money value="${contrat.prime}"/></dd></div>
+            <div><dt>Type d'assurance</dt><dd><c:out value="${contract.insuranceType}"/></dd></div>
+            <div><dt>Date de début</dt><dd><t:fmtDate value="${contract.startDate}"/></dd></div>
+            <div><dt>Date de fin</dt><dd><t:fmtDate value="${contract.endDate}"/></dd></div>
+            <div><dt>Prime</dt><dd><t:money value="${contract.premium}"/></dd></div>
         </dl>
     </section>
 

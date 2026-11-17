@@ -38,7 +38,7 @@
 
     <section class="ag-card ag-card--table">
         <c:choose>
-            <c:when test="${empty contrats}">
+            <c:when test="${empty contracts}">
                 <p class="ag-empty">Aucun contrat ne correspond à votre recherche.</p>
             </c:when>
             <c:otherwise>
@@ -48,17 +48,36 @@
                         <tr><th>N° contrat</th><th>Type</th><th>Début</th><th>Fin</th><th>Prime</th><th>Statut</th><th><span class="ag-sr-only">Action</span></th></tr>
                         </thead>
                         <tbody>
-                        <c:forEach items="${contrats}" var="c">
+
+                        <c:forEach items="${contracts}" var="contract">
                             <tr>
-                                <td class="ag-strong"><c:out value="${c.numero}"/></td>
-                                <td><c:out value="${c.typeAssurance}"/></td>
-                                <td><t:fmtDate value="${c.dateDebut}"/></td>
-                                <td><t:fmtDate value="${c.dateFin}"/></td>
-                                <td><t:money value="${c.prime}"/></td>
-                                <td><t:statusBadge value="${c.statut}"/></td>
-                                <td><a class="ag-link" href="${ctx}/client/contrats/detail?id=${c.id}">Voir</a></td>
+                                <td class="ag-strong">
+                                    <c:out value="${contract.contractNumber}"/>
+                                </td>
+                                <td>
+                                    <c:out value="${contract.insuranceType}"/>
+                                </td>
+                                <td>
+                                    <t:fmtDate value="${contract.startDate}"/>
+                                </td>
+                                <td>
+                                    <t:fmtDate value="${contract.endDate}"/>
+                                </td>
+                                <td>
+                                    <t:money value="${contract.premium}"/>
+                                </td>
+                                <td>
+                                    <t:statusBadge value="${contract.status}"/>
+                                </td>
+                                <td>
+                                    <a class="ag-link"
+                                       href="${ctx}/client/contrats/detail?id=${contract.id}">
+                                        Voir
+                                    </a>
+                                </td>
                             </tr>
                         </c:forEach>
+
                         </tbody>
                     </table>
                 </div>

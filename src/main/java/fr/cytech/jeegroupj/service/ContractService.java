@@ -4,6 +4,7 @@ package fr.cytech.jeegroupj.service;
 import fr.cytech.jeegroupj.dao.ContractDAO;
 import fr.cytech.jeegroupj.dto.ContractSummary;
 import fr.cytech.jeegroupj.model.enums.ContractStatus;
+import fr.cytech.jeegroupj.model.Contract;
 
 import java.util.List;
 import java.util.Objects;
@@ -42,4 +43,23 @@ public class ContractService {
                 "Statut invalide");
         };
     }
+
+    /**
+     * Returns a contract owned by the specified user.
+     */
+    public ContractSummary getContractDetail(
+        Long contractId, Long userId) {
+        Contract contract = contractDAO.findByIdWithDetails(contractId);
+
+        if (contract == null) {
+            return null;
+        }
+
+        if (!contract.getUser().getId().equals(userId)) {
+            return null;
+        }
+
+        return ContractSummary.fromContract(contract);
+    }
+
 }
