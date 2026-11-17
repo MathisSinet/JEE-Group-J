@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.Map;
 
 import fr.cytech.jeegroupj.model.User;
+import fr.cytech.jeegroupj.model.enums.UserType;
 import fr.cytech.jeegroupj.service.FormException;
 import fr.cytech.jeegroupj.service.FormService;
 import fr.cytech.jeegroupj.service.SessionService;
@@ -23,7 +24,10 @@ public class LoginServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
         throws ServletException, IOException {
         if (SessionService.exists(request)) {
-            response.sendRedirect("/client/dashboard");
+            User currentUser = UserService.getCurrentUser(request);
+            String destination = currentUser != null && currentUser.getUserType() == UserType.ADMIN
+                ? "/admin/dashboard" : "/client/dashboard";
+            response.sendRedirect(request.getContextPath() + destination);
             return;
         }
         request.getRequestDispatcher(JSP).forward(request, response);
@@ -49,6 +53,8 @@ public class LoginServlet extends HttpServlet {
         }
 
         SessionService.create(req, user.getId());
-        resp.sendRedirect(req.getContextPath() + "/client/dashboard");
+        String destination = user.getUserType() == UserType.ADMIN
+            ? "/admin/dashboard" : "/client/dashboard";
+        resp.sendRedirect(req.getContextPath() + destination);
     }
 }

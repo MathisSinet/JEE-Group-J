@@ -69,11 +69,17 @@ public class InsuranceType {
         return name;
     }
 
+    public void setName(String name) { this.name = name; }
+
     public String getDescription() {
         return description;
     }
 
+    public void setDescription(String description) { this.description = description; }
+
     public BigDecimal getBasePremium() {
         return basePremium;
     }
+
+    public void setBasePremium(BigDecimal basePremium) { this.basePremium = basePremium; }
 }

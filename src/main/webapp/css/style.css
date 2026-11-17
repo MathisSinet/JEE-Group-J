@@ -85,6 +85,9 @@ body.ag-body {
 .ag-alert-success { background: #dff3e6; color: #17633a; border: 1px solid #a9d8b8; }
 .ag-muted { color: var(--ag-muted); }
 .ag-link { color: var(--ag-teal); font-weight: 600; text-decoration: underline; }
+.ag-admin-message { padding: 12px 14px; border: 1px solid #a9d8b8; border-radius: var(--ag-radius-sm); background: #dff3e6; color: #17633a; }
+.ag-admin-role-form { display: flex; align-items: center; gap: 8px; min-width: 230px; }
+.ag-form-grid__wide { grid-column: 1 / -1; }
 .ag-btn {
     display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
     box-sizing: border-box; padding: 0 20px; border: 0; border-radius: var(--ag-radius-sm);
