@@ -86,4 +86,35 @@ public class ContractDAO extends GenericDAO<Contract> {
                 .getResultList();
         }
     }
+
+
+    /**
+     * Finds a contract owned by a user and loads its details.
+     */
+    public Contract findByIdWithDetails(Long contractId, Long userId) {
+        EntityManager entityManager = JpaUtil.getEntityManager();
+        try (entityManager) {
+            String jpql = "SELECT c FROM Contract c "
+                + "WHERE c.id = :contractId "
+                + "AND c.user.id = :userId";
+
+            Contract contract = entityManager
+                .createQuery(jpql, Contract.class)
+                .setParameter("contractId", contractId)
+                .setParameter("userId", userId)
+                .getResultStream()
+                .findFirst()
+                .orElse(null);
+            if (contract != null) {
+                // Load related data before closing the EntityManager.
+                contract.getCoverages().size();
+                contract.getPayments().size();
+                for (var claim : contract.getClaims()) {
+                    claim.getClaimType().getName();
+                }
+            }
+            return contract;
+        }
+    }
+
 }

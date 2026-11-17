@@ -14,8 +14,6 @@ import jakarta.servlet.http.HttpServletResponse;
 
 /** Demo-only controller that renders the client views with in-memory sample data. */
 @WebServlet(urlPatterns = {
-        "/client/contrats",
-        "/client/contrats/detail",
         "/client/garanties",
         "/client/paiements",
         "/client/profil",
@@ -44,16 +42,6 @@ public class ClientTestServlet extends HttpServlet {
                 request.setAttribute("sinistreEnCours", claim());
                 request.setAttribute("contrats", List.of(contract()));
                 yield "dashboard.jsp";
-            }
-            case "/client/contrats" -> {
-                request.setAttribute("contrats", List.of(contract()));
-                yield "contrats.jsp";
-            }
-            case "/client/contrats/detail" -> {
-                request.setAttribute("contrat", contract());
-                request.setAttribute("paiements", List.of(payment()));
-                request.setAttribute("sinistres", List.of(claim()));
-                yield "contrat-detail.jsp";
             }
             case "/client/garanties" -> {
                 request.setAttribute("contrats", List.of(contract()));
