@@ -31,6 +31,7 @@ body {
     padding: 1.25rem;
 }
 
+/* ---- Page publique : types d'assurance ---- */
 .type-tile {
     position: relative;
     height: 220px;
@@ -61,6 +62,7 @@ body {
     background: rgba(21,32,43,.25);
 }
 
+/* ---- Page publique : comment ça marche ---- */
 .step-arrow {
     color: var(--ag-teal);
     font-size: 4rem;
@@ -103,5 +105,58 @@ body {
         border-top: 3px dotted var(--ag-teal);
         opacity: .5;
     }
-
 }
+
+/* ---- Layout application (sidebar + contenu) ---- */
+.ag-app { display: flex; min-height: 100vh; }
+.ag-sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    background: var(--ag-navy);
+    color: #c5cdd8;
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem .75rem;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+}
+.ag-brand {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.2rem;
+    padding: 0 .75rem;
+}
+.ag-role-label { font-size: .8rem; color: #8d99a8; padding: .15rem .75rem 1.25rem; }
+.ag-nav-link {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    color: #c5cdd8;
+    text-decoration: none;
+    padding: .6rem .75rem;
+    border-radius: .5rem;
+    margin-bottom: .15rem;
+}
+.ag-nav-link:hover { background: rgba(255,255,255,.06); color: #fff; }
+.ag-nav-link.is-active { background: #223144; color: #fff; font-weight: 600; }
+.ag-sidebar-spacer { flex: 1; }
+.ag-sidebar-user {
+    border-top: 1px solid #2b3a4a;
+    padding: 1rem .75rem 0;
+    font-size: .85rem;
+}
+.ag-sidebar-user strong { display: block; color: #fff; }
+.ag-sidebar-user a { display: inline-block; margin-top: .4rem; color: var(--ag-teal-light); }
+.ag-main { flex: 1; min-width: 0; padding: 2rem; }
+
+/* ---- Badges de statut ---- */
+.ag-badge { display: inline-block; padding: .15rem .6rem; border-radius: 999px; font-size: .72rem; font-weight: 700; letter-spacing: .03em; }
+.ag-badge-actif      { background: #d9f0ea; color: #0b5c4d; }
+.ag-badge-en_attente { background: #fdebc8; color: #8a5a00; }
+.ag-badge-suspendu   { background: #e6e9ef; color: #4b5563; }
+.ag-badge-expire     { background: #ece6dd; color: #6b5a3c; }
+.ag-badge-resilie    { background: #fbe0dd; color: #9b2c22; }
