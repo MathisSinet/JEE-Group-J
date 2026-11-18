@@ -391,6 +391,7 @@ body.ag-body {
     font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
 }
 .ag-btn--primary { background: var(--ag-primary); color: #FFFFFF; }
+.ag-body a.ag-btn--primary { color: #FFFFFF; }
 .ag-btn--primary:hover { background: var(--ag-primary-hover); }
 .ag-btn--dark { background: var(--ag-ink); color: #FFFFFF; }
 .ag-btn--outline {
