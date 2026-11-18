@@ -11,6 +11,16 @@ import java.util.Objects;
 
 import java.util.ArrayList;
 import fr.cytech.jeegroupj.model.enums.ContractStatus;
+import fr.cytech.jeegroupj.dao.UserDAO;
+import fr.cytech.jeegroupj.dao.InsuranceTypeDAO;
+import fr.cytech.jeegroupj.dao.CoverageDAO;
+import fr.cytech.jeegroupj.model.User;
+import fr.cytech.jeegroupj.model.InsuranceType;
+import fr.cytech.jeegroupj.model.Coverage;
+import fr.cytech.jeegroupj.model.enums.UserType;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
 
 public class ContractService {
 
@@ -126,6 +136,79 @@ public class ContractService {
         }
 
         return results;
+    }
+
+    /**
+     * Creates a contract for a client.
+     */
+    public void createContract(
+        Long contractNumber,
+        Long clientId,
+        Long typeId,
+        LocalDate startDate,
+        LocalDate endDate,
+        BigDecimal premium,
+        String[] coverageIds) {
+
+        // Validate contract information.
+        if (contractNumber == null || contractNumber <= 0) {
+            throw new IllegalArgumentException(
+                "Invalid contract number");
+        }
+        if (startDate == null || endDate == null
+            || !endDate.isAfter(startDate)) {
+            throw new IllegalArgumentException(
+                "End date must be after start date");
+        }
+        if (premium == null
+            || premium.signum() <= 0
+            || premium.scale() > 2
+            || premium.precision() > 12) {
+            throw new IllegalArgumentException(
+                "Invalid premium");
+        }
+        if (contractDAO.contractNumberExists(contractNumber)) {
+            throw new IllegalArgumentException(
+                "Contract number already exists");
+        }
+        // Retrieve the client and insurance type.
+        User client = new UserDAO().findById(clientId);
+        InsuranceType type =
+            new InsuranceTypeDAO().findById(typeId);
+        if (client == null
+            || client.getUserType() != UserType.CLIENT
+            || type == null) {
+            throw new IllegalArgumentException(
+                "Invalid client or insurance type");
+        }
+        // Create the contract.
+        Contract contract = new Contract(
+            contractNumber,
+            startDate,
+            endDate,
+            premium,
+            ContractStatus.PENDING,
+            client,
+            type
+        );
+
+        // Add selected coverages.
+        if (coverageIds != null) {
+            CoverageDAO coverageDAO = new CoverageDAO();
+
+            for (String id : coverageIds) {
+                Coverage coverage =
+                    coverageDAO.findById(Long.parseLong(id));
+
+                if (coverage == null) {
+                    throw new IllegalArgumentException(
+                        "Invalid coverage");
+                }
+                contract.getCoverages().add(coverage);
+            }
+        }
+        // Save the contract to MySQL.
+        contractDAO.save(contract);
     }
 
 

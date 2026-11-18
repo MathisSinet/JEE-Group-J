@@ -1,4 +1,4 @@
-package fr.cytech.jeegroupj.servlet;
+package fr.cytech.jeegroupj.servlet.agent;
 
 import fr.cytech.jeegroupj.model.User;
 import fr.cytech.jeegroupj.model.enums.UserType;

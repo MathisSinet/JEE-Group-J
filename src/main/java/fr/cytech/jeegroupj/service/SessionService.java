@@ -24,17 +24,16 @@ public class SessionService {
     }
 
     /**
-     * Returns the currently connected user
-     * @param request request
+     * Returns the currently connected user.
+     * @param request HTTP request
      * @return the user, or null if no user is connected
      */
     public static User getUser(HttpServletRequest request) {
-        HttpSession session = request.getSession(false);
-        if (session == null) {
+        Long userId = getUserId(request);
+        if (userId == null) {
             return null;
         }
-
-        return new UserDAO().findById(getUserId(request));
+        return new UserDAO().findById(userId);
     }
 
     /**
