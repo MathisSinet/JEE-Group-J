@@ -1,5 +1,5 @@
 
-package fr.cytech.jeegroupj.controller;
+package fr.cytech.jeegroupj.servlet.client;
 
 import fr.cytech.jeegroupj.dto.ContractSummary;
 import fr.cytech.jeegroupj.model.User;
@@ -18,6 +18,7 @@ import java.io.IOException;
 
 @WebServlet("/client/contrats/detail")
 public class ContractDetailServlet extends HttpServlet {
+    private static final String JSP = "/WEB-INF/views/client/contrat-detail.jsp";
 
     private final ContractService contractService =
         new ContractService();
@@ -30,34 +31,22 @@ public class ContractDetailServlet extends HttpServlet {
 
         // Get the current user.
         User user = SessionService.getUser(request);
-
-        // Check authentication.
-        if (user == null) {
-            response.sendRedirect(
-                request.getContextPath() + "/login");
-            return;
-        }
-
-        // Only clients can access this page.
-        if (user.getUserType() != UserType.CLIENT) {
-            response.sendError(403);
-            return;
-        }
+        assert user != null;
 
         // Read the contract ID from the URL.
-        Long contractId;
+        long contractId;
 
         try {
             contractId = Long.parseLong(
                 request.getParameter("id"));
 
             if (contractId <= 0) {
-                response.sendError(400);
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST);
                 return;
             }
 
         } catch (NumberFormatException exception) {
-            response.sendError(400);
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST);
             return;
         }
 
@@ -66,7 +55,7 @@ public class ContractDetailServlet extends HttpServlet {
             contractId, user.getId());
 
         if (contract == null) {
-            response.sendError(404);
+            response.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
 
@@ -82,8 +71,6 @@ public class ContractDetailServlet extends HttpServlet {
         request.setAttribute("claims", contract.getClaims());
 
         // Display the JSP.
-        request.getRequestDispatcher(
-            "/WEB-INF/views/client/contrat-detail.jsp"
-        ).forward(request, response);
+        request.getRequestDispatcher(JSP).forward(request, response);
     }
 }
