@@ -31,6 +31,141 @@ body {
     padding: 1.25rem;
 }
 
+/* ---- Page publique : types d'assurance ---- */
+.type-tile {
+    position: relative;
+    height: 220px;
+    border-radius: var(--ag-radius);
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: flex-end;
+    transition: transform .2s;
+}
+.type-tile:hover { transform: translateY(-4px); }
+.type-tile::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(21,32,43,.85), rgba(21,32,43,.15) 70%);
+}
+.type-tile span {
+    position: relative;
+    width: 100%;
+    padding: .75rem 1rem;
+    color: #fff;
+    font-weight: 600;
+    font-size: 1.1rem;
+    backdrop-filter: blur(6px);
+    background: rgba(21,32,43,.25);
+}
+
+/* ---- Page publique : comment ça marche ---- */
+.step-arrow {
+    color: var(--ag-teal);
+    font-size: 4rem;
+    line-height: 1;
+    padding: 0 .5rem;
+}
+.step-arrow i { display: block; }
+
+.steps .step { position: relative; }
+.step-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    background: var(--ag-teal);
+    color: #fff;
+    font-size: 1.8rem;
+    box-shadow: 0 0 0 8px rgba(11, 110, 110, .12);
+    margin-bottom: 1rem;
+    position: relative;
+    z-index: 1;
+}
+.step-num {
+    text-transform: uppercase;
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    color: var(--ag-teal);
+    margin-bottom: .25rem;
+}
+@media (min-width: 768px) {
+    .steps .step:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        top: 2.25rem;
+        left: calc(50% + 3.5rem);
+        width: calc(100% - 7rem);
+        border-top: 3px dotted var(--ag-teal);
+        opacity: .5;
+    }
+}
+
+/* ---- Layout application (sidebar + contenu) ---- */
+.ag-app { display: flex; min-height: 100vh; }
+.ag-sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    background: var(--ag-navy);
+    color: #c5cdd8;
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem .75rem;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+}
+.ag-brand {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.2rem;
+    padding: 0 .75rem;
+}
+.ag-role-label { font-size: .8rem; color: #8d99a8; padding: .15rem .75rem 1.25rem; }
+.ag-nav-link {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    color: #c5cdd8;
+    text-decoration: none;
+    padding: .6rem .75rem;
+    border-radius: .5rem;
+    margin-bottom: .15rem;
+}
+.ag-nav-link:hover { background: rgba(255,255,255,.06); color: #fff; }
+.ag-nav-link.is-active { background: #223144; color: #fff; font-weight: 600; }
+.ag-sidebar-spacer { flex: 1; }
+.ag-sidebar-user {
+    border-top: 1px solid #2b3a4a;
+    padding: 1rem .75rem 0;
+    font-size: .85rem;
+}
+.ag-sidebar-user strong { display: block; color: #fff; }
+.ag-sidebar-user a { display: inline-block; margin-top: .4rem; color: var(--ag-teal-light); }
+.ag-main { flex: 1; min-width: 0; padding: 2rem; }
+
+/* ---- Badges de statut ---- */
+.ag-badge { display: inline-block; padding: .15rem .6rem; border-radius: 999px; font-size: .72rem; font-weight: 700; letter-spacing: .03em; }
+.ag-badge-actif      { background: #d9f0ea; color: #0b5c4d; }
+.ag-badge-en_attente { background: #fdebc8; color: #8a5a00; }
+.ag-badge-suspendu   { background: #e6e9ef; color: #4b5563; }
+.ag-badge-expire     { background: #ece6dd; color: #6b5a3c; }
+.ag-badge-resilie    { background: #fbe0dd; color: #9b2c22; }
+.ag-badge-declare    { background: #e0e7ff; color: #3730a3; }
+.ag-badge-en_analyse { background: #fdebc8; color: #8a5a00; }
+.ag-badge-accepte    { background: #d9f0ea; color: #0b5c4d; }
+.ag-badge-refuse     { background: #fbe0dd; color: #9b2c22; }
+.ag-badge-indemnise  { background: #ede9fe; color: #5b21b6; }
+
 /* Auth pages (login and registration), kept in the same stylesheet as home. */
 :root {
     --ag-surface: #fff;
@@ -317,6 +452,8 @@ body.ag-body {
 .ag-badge--CLIENT      { background: #E3ECFA; color: #1F3F7A; }
 .ag-badge--AGENT       { background: #DDF1EC; color: #0B5345; }
 .ag-badge--ADMIN       { background: #E6E0F5; color: #3F2A7A; }
+.ag-badge--EFFECTUE    { background: #DDF1EC; color: #0B5345; }
+.ag-badge--EN_RETARD   { background: #FBE3E0; color: #8A1F17; }
 
 .ag-chip {
     display: inline-block; padding: 6px 12px; border-radius: 999px;
