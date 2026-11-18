@@ -93,7 +93,7 @@
                     Parce qu'on ne vous promet pas la lune…
                 </h2>
                 <p class="text-secondary mt-3">
-                    Choisir AssurGest, c'est choisir une assurance très très cher puisqu'on a aucun client
+                    Choisir Haddachurance, c'est choisir une assurance très très cher puisqu'on a aucun client
 
                 </p>
                 <a class="btn btn-outline-primary btn-lg mt-3" href="${pageContext.request.contextPath}/register">
