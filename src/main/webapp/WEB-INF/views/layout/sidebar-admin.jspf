@@ -16,7 +16,7 @@
 
     <div class="ag-sidebar-spacer"></div>
     <div class="ag-sidebar-user">
-        <strong><c:out value="${sessionScope.utilisateur.prenom} ${sessionScope.utilisateur.nom}"/></strong>
+        <strong><c:out value="${sessionScope.userFirstName} ${sessionScope.userLastName}"/></strong>
         Administrateur
         <a href="${ctx}/logout">Se déconnecter</a>
     </div>

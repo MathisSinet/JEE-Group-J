@@ -17,8 +17,7 @@ import jakarta.servlet.http.HttpServletResponse;
         "/client/garanties",
         "/client/paiements",
         "/client/profil",
-        "/client/sinistres",
-        "/client/sinistres/nouveau"
+        "/client/sinistres"
 })
 public class ClientTestServlet extends HttpServlet {
     private static final String VIEWS = "/WEB-INF/views/client/";
@@ -61,13 +60,13 @@ public class ClientTestServlet extends HttpServlet {
                 request.setAttribute("erreursMdp", Map.of());
                 yield "profile.jsp";
             }
-            case "/client/sinistres/nouveau" -> {
+            case "/client/claim-form" -> {
                 request.setAttribute("contratsActifs", List.of(contract()));
                 request.setAttribute("typesSinistre", List.of("Dégâts des eaux", "Vol", "Incendie", "Accident"));
                 request.setAttribute("form", Map.of("contratId", "42"));
                 request.setAttribute("erreurs", Map.of());
                 request.setAttribute("historiqueSinistres", List.of(claim()));
-                yield "sinistre-form.jsp";
+                yield "claim-form.jsp";
             }
             case "/client/sinistres" -> {
                 request.setAttribute("sinistres", List.of(claim()));

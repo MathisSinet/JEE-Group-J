@@ -48,7 +48,7 @@ public class LoginServlet extends HttpServlet {
             return;
         }
 
-        SessionService.create(req, user.getId());
+        SessionService.create(req, user);
         resp.sendRedirect(req.getContextPath() + "/client/dashboard");
     }
 }
