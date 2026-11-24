@@ -3,12 +3,10 @@
     <div class="container">
         <div class="row g-4">
             <div class="col-md-4">
-                <a class="navbar-brand text-white fw-bold fs-5 text-decoration-none" href="${pageContext.request.contextPath}/home">
-                    <i class="bi bi-shield-check" style="color: var(--ag-teal-light);"></i> AssurGest
+                <a href="${ctx}/">
+                    <img src="${ctx}/img/haddachurance.png" alt="Haddachurance"
+                         style="height:140px; width:auto; max-width:100%;">
                 </a>
-                <p class="mt-3 small" style="color: #8d99a8;">
-                    Vos contrats, vos garanties et vos sinistres au même endroit.
-                </p>
             </div>
 
             <div class="col-6 col-md-2">
@@ -34,7 +32,7 @@
                 <h3 class="h6 text-white fw-bold">Contact</h3>
                 <ul class="list-unstyled small mb-0">
                     <li class="mb-1"><i class="bi bi-geo-alt"></i> CY Tech, Cergy</li>
-                    <li class="mb-1"><i class="bi bi-envelope"></i> contact@assurgest.example</li>
+                    <li class="mb-1"><i class="bi bi-envelope"></i> contact@Haddachurance.example</li>
                     <li class="mb-1"><i class="bi bi-telephone"></i> 01 23 45 67 89</li>
                 </ul>
             </div>
@@ -42,7 +40,7 @@
 
         <hr style="border-color: #2b3a4a;" class="mt-4">
         <div class="d-flex flex-column flex-md-row justify-content-between small" style="color: #8d99a8;">
-            <span>&copy; 2026 AssurGest · Projet J2EE CY Tech</span>
+            <span>&copy; 2026 Haddachurance · Projet J2EE CY Tech</span>
             <span>Site fictif réalisé dans un cadre pédagogique</span>
         </div>
     </div>
