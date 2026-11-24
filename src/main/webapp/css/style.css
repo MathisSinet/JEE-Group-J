@@ -221,11 +221,11 @@ h1, h2, .display-5, .display-6 { font-family: var(--ag-serif); font-weight: 400;
 
 /* ================= Badges ================= */
 .ag-badge { display: inline-block; padding: .15rem .6rem; border-radius: 999px; font-size: .75rem; font-weight: 700; letter-spacing: .03em; white-space: nowrap; }
-.ag-badge-actif, .ag-badge--ACTIF, .ag-badge-accepte, .ag-badge--ACCEPTE, .ag-badge--AGENT { background: #ddf1ec; color: #0b5345; }
+.ag-badge-actif, .ag-badge--ACTIF, .ag-badge-accepte, .ag-badge--ACCEPTE, .ag-badge--AGENT, .ag-badge--EFFECTUE { background: #ddf1ec; color: #0b5345; }
 .ag-badge-en_attente, .ag-badge--EN_ATTENTE, .ag-badge-en_analyse, .ag-badge--EN_ANALYSE { background: #fdf0d5; color: #7a4b00; }
 .ag-badge-suspendu, .ag-badge--SUSPENDU { background: #e8eaf0; color: #3b4252; }
 .ag-badge-expire, .ag-badge--EXPIRE { background: #ede7e1; color: #5b4636; }
-.ag-badge-resilie, .ag-badge--RESILIE, .ag-badge-refuse, .ag-badge--REFUSE { background: #fbe3e0; color: #8a1f17; }
+.ag-badge-resilie, .ag-badge--RESILIE, .ag-badge-refuse, .ag-badge--REFUSE, .ag-badge--EN_RETARD { background: #fbe3e0; color: #8a1f17; }
 .ag-badge-declare, .ag-badge--DECLARE, .ag-badge--CLIENT { background: #e3ecfa; color: #1f3f7a; }
 .ag-badge-indemnise, .ag-badge--INDEMNISE, .ag-badge--ADMIN { background: #e6e0f5; color: #3f2a7a; }
 .ag-chip { display: inline-block; padding: 6px 12px; border-radius: 999px; background: var(--ag-cream); font-size: 14px; font-weight: 500; }
