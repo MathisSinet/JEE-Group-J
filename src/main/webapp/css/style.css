@@ -320,3 +320,9 @@ h1, h2, .display-5, .display-6 { font-family: var(--ag-serif); font-weight: 400;
     .ag-auth__brand h1 { font-size: 1.9rem; }
     .ag-stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ---- Ajouts admin (Yanis) ---- */
+.ag-admin-message { padding: 12px 14px; border: 1px solid #a9d8b8; border-radius: var(--ag-radius-sm); background: #dff3e6; color: #17633a; }
+.ag-admin-role-form { display: flex; align-items: center; gap: 8px; min-width: 230px; }
+.ag-form-grid__wide { grid-column: 1 / -1; }
+.ag-body a.ag-btn--primary { color: var(--ag-navy); }
