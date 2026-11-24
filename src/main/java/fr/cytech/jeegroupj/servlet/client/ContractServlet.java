@@ -1,5 +1,5 @@
 
-package fr.cytech.jeegroupj.controller;
+package fr.cytech.jeegroupj.servlet.client;
 
 import fr.cytech.jeegroupj.model.User;
 import fr.cytech.jeegroupj.model.enums.UserType;
@@ -16,6 +16,7 @@ import java.io.IOException;
 
 @WebServlet("/client/contrats")
 public class ContractServlet extends HttpServlet {
+    private static final String JSP = "/WEB-INF/views/client/contrats.jsp";
 
     private final ContractService contractService =
         new ContractService();
@@ -23,22 +24,12 @@ public class ContractServlet extends HttpServlet {
     @Override
     protected void doGet(
         HttpServletRequest request,
-        HttpServletResponse response)
+        HttpServletResponse response
+    )
         throws ServletException, IOException {
 
         User user = SessionService.getUser(request);
-
-        if (user == null) {
-            response.sendRedirect(
-                request.getContextPath() + "/login");
-            return;
-        }
-
-        if (user.getUserType() != UserType.CLIENT) {
-            response.sendError(
-                HttpServletResponse.SC_FORBIDDEN);
-            return;
-        }
+        assert user != null;
 
         try {
             request.setAttribute(
@@ -55,8 +46,6 @@ public class ContractServlet extends HttpServlet {
             return;
         }
 
-        request.getRequestDispatcher(
-            "/WEB-INF/views/client/contrats.jsp"
-        ).forward(request, response);
+        request.getRequestDispatcher(JSP).forward(request, response);
     }
 }
