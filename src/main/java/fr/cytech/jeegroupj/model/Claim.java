@@ -34,7 +34,7 @@ public class Claim {
     @JoinColumn(name = "contract_id", nullable = false)
     private Contract contract;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "claim_type_id", nullable = false)
     private ClaimType claimType;
 

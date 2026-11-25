@@ -21,7 +21,7 @@
 <%--@elvariable id="claimTypes" type="java.util.List<fr.cytech.jeegroupj.model.ClaimType>"--%>
 <%--@elvariable id="form" type="java.util.Map"--%>
 <%--@elvariable id="errors" type="java.util.Map"--%>
-<%--@elvariable id="claimHistory" type="java.util.List"--%>
+<%--@elvariable id="claimHistory" type="java.util.List<fr.cytech.jeegroupj.model.Claim>"--%>
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
@@ -112,8 +112,8 @@
                         <ul class="ag-history">
                             <c:forEach items="${claimHistory}" var="h">
                                 <li>
-                                    <span><strong><c:out value="${h.numero}"/></strong><br><span class="ag-muted"><c:out value="${h.claimType}"/> · <t:fmtDate value="${h.date}"/></span></span>
-                                    <t:statusBadge value="${h.statut}"/>
+                                    <span><strong><c:out value="${h.id}"/></strong><br><span class="ag-muted"><c:out value="${h.claimType}"/> · <t:fmtDate value="${h.date}"/></span></span>
+                                    <t:statusBadge value="${h.status}"/>
                                 </li>
                             </c:forEach>
                         </ul>
