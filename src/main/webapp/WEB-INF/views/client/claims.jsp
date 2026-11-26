@@ -1,11 +1,11 @@
 <%--
-  client/sinistres.jsp  -  Servlet : ClientSinistresServlet  (GET /client/sinistres)
+  client/claims.jsp  -  Servlet : ClientClaimServlet  (GET /client/claims)
 
   Attributs de requête :
-    sinistres : List<Sinistre>  tous les sinistres du client (historique des demandes)
-                champs : id, numero, dateSinistre, typeSinistre, contrat.numero, montantEstime,
-                montantIndemnisation (nullable), statut
+    claims : List<ClaimDTO>  tous les sinistres du client (historique des demandes)
+                champs : id, date, claimType, contrat.contractNumber, estimatedDeductible, status
 --%>
+<%--@elvariable id="claims" type="java.util.List<fr.cytech.jeegroupj.dto.ClaimDTO>"--%>
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
@@ -27,26 +27,33 @@
 
     <section class="ag-card ag-card--table">
         <c:choose>
-            <c:when test="${empty sinistres}">
+            <c:when test="${empty claims}">
                 <p class="ag-empty">Vous n'avez déclaré aucun sinistre.</p>
             </c:when>
             <c:otherwise>
                 <div class="ag-table-wrap">
                     <table class="ag-table ag-table--wide">
                         <thead>
-                        <tr><th>N° sinistre</th><th>Date</th><th>Type</th><th>Contrat</th><th>Montant estimé</th><th>Indemnisation</th><th>Statut</th><th><span class="ag-sr-only">Action</span></th></tr>
+                        <tr>
+                            <th>N° sinistre</th>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Contrat</th>
+                            <th>Montant estimé</th>
+                            <th>Statut</th>
+                            <%--th><span class="ag-sr-only">Action</span></th--%>
+                        </tr>
                         </thead>
                         <tbody>
-                        <c:forEach items="${sinistres}" var="s">
+                        <c:forEach items="${claims}" var="s">
                             <tr>
-                                <td class="ag-strong"><c:out value="${s.numero}"/></td>
-                                <td><t:fmtDate value="${s.dateSinistre}"/></td>
-                                <td><c:out value="${s.typeSinistre}"/></td>
-                                <td><c:out value="${s.contrat.numero}"/></td>
-                                <td><t:money value="${s.montantEstime}"/></td>
-                                <td><t:money value="${s.montantIndemnisation}"/></td>
-                                <td><t:statusBadge value="${s.statut}"/></td>
-                                <td><a class="ag-link" href="${ctx}/client/sinistres/detail?id=${s.id}">Suivre</a></td>
+                                <td class="ag-strong"><c:out value="${s.id}"/></td>
+                                <td><t:fmtDate value="${s.date}"/></td>
+                                <td><c:out value="${s.claimType}"/></td>
+                                <td><c:out value="${s.contract.contractNumber}"/></td>
+                                <td><t:money value="${s.estimatedDeductible}"/></td>
+                                <td><t:statusBadge value="${s.status}"/></td>
+                                <%--td><a class="ag-link" href="${ctx}/client/claims/detail?id=${s.id}">Suivre</a></td--%>
                             </tr>
                         </c:forEach>
                         </tbody>

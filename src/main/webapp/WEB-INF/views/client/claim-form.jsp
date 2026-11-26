@@ -32,7 +32,7 @@
 
 <main class="ag-main">
     <header>
-        <p class="ag-breadcrumb"><a href="${ctx}/client/dashboard">Tableau de bord</a> / <a href="${ctx}/client/sinistres">Mes sinistres</a> / Nouvelle déclaration</p>
+        <p class="ag-breadcrumb"><a href="${ctx}/client/dashboard">Tableau de bord</a> / <a href="${ctx}/client/claims">Mes sinistres</a> / Nouvelle déclaration</p>
         <h1 style="margin:0;font-size:28px;font-weight:700">Déclarer un sinistre</h1>
     </header>
 
@@ -78,17 +78,17 @@
                 <c:if test="${not empty errors.description}"><span class="ag-error-text" id="description-err"><c:out value="${errors.description}"/></span></c:if>
             </div>
 
-            <div class="ag-field">
+            <%--div class="ag-field">
                 <label for="pieces">Pièces justificatives</label>
                 <div class="ag-dropzone">
                     <span>PDF, JPG ou PNG · 5 fichiers maximum.</span>
                     <input id="pieces" name="pieces" type="file" multiple accept=".pdf,.jpg,.jpeg,.png">
                 </div>
                 <c:if test="${not empty errors.pieces}"><span class="ag-error-text"><c:out value="${errors.pieces}"/></span></c:if>
-            </div>
+            </div--%>
 
             <div class="ag-form-footer">
-                <a class="ag-btn ag-btn--outline" href="${ctx}/client/sinistres">Annuler</a>
+                <a class="ag-btn ag-btn--outline" href="${ctx}/client/claims">Annuler</a>
                 <button class="ag-btn ag-btn--primary" type="submit">Envoyer la déclaration</button>
             </div>
         </form>

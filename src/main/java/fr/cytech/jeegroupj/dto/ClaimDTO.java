@@ -1,6 +1,7 @@
 package fr.cytech.jeegroupj.dto;
 
 import fr.cytech.jeegroupj.model.Claim;
+import fr.cytech.jeegroupj.model.Contract;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -35,8 +36,12 @@ public record ClaimDTO(
         );
     }
 
+    public static ClaimDTO fromClaim(Claim claim, Contract contract) {
+        return fromClaim(claim, ContractSummary.fromContract(contract));
+    }
+
     public static ClaimDTO fromClaim(Claim claim) {
-        return fromClaim(claim, null);
+        return fromClaim(claim, (ContractSummary) null);
     }
 
     public Long getId() {

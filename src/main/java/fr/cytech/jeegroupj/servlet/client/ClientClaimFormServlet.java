@@ -56,6 +56,6 @@ public class ClientClaimFormServlet extends HttpServlet {
             return;
         }
 
-        resp.sendRedirect(req.getContextPath() + "/client/sinistres");
+        resp.sendRedirect(req.getContextPath() + "/client/claims");
     }
 }

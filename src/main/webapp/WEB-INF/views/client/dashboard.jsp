@@ -107,7 +107,7 @@
             </span>
                     </div>
                     <t:sinistreStepper statut="${sinistreEnCours.statut}" dateDeclaration="${sinistreEnCours.dateDeclaration}"/>
-                    <p style="margin:12px 0 0"><a class="ag-link" href="${ctx}/client/sinistres/detail?id=${sinistreEnCours.id}">Voir le détail du sinistre</a></p>
+                    <p style="margin:12px 0 0"><a class="ag-link" href="${ctx}/client/claims/detail?id=${sinistreEnCours.id}">Voir le détail du sinistre</a></p>
                 </section>
             </c:if>
 
