@@ -7,7 +7,6 @@ import fr.cytech.jeegroupj.dao.PaymentDAO;
 import fr.cytech.jeegroupj.dao.UserDAO;
 import fr.cytech.jeegroupj.model.InsuranceType;
 import fr.cytech.jeegroupj.model.User;
-import fr.cytech.jeegroupj.model.enums.ClaimStatus;
 import fr.cytech.jeegroupj.model.enums.ContractStatus;
 import fr.cytech.jeegroupj.model.enums.PaymentStatus;
 import fr.cytech.jeegroupj.model.enums.UserType;
@@ -16,9 +15,8 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.persistence.PersistenceException;
 
-import java.io.IOException;
-import java.math.BigDecimal;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -65,35 +63,6 @@ public class AdminServlet extends HttpServlet {
             default -> resp.sendRedirect(req.getContextPath() + "/admin/dashboard");
         }
     }
-
-    /*private void showDashboard(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        List<User> allUsers = users.findAll();
-        var allContracts = contracts.findAll();
-        var allClaims = claims.findAllWithRelations();
-        var allPayments = payments.findAll();
-        long openClaims = allClaims.stream().filter(c -> c.getStatus() == ClaimStatus.DECLARED || c.getStatus() == ClaimStatus.ANALYZED).count();
-        long activeContracts = allContracts.stream().filter(c -> c.getStatus() == ContractStatus.ACTIVE).count();
-        BigDecimal revenue = allPayments.stream()
-                .filter(p -> p.getAmount() != null && p.getStatus() == PaymentStatus.DONE)
-                .map(p -> p.getAmount())
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-        long latePayments = allPayments.stream().filter(p -> p.getStatus() == PaymentStatus.LATE).count();
-        BigDecimal claimRate = allContracts.isEmpty() ? BigDecimal.ZERO
-                : BigDecimal.valueOf(allClaims.size()).multiply(BigDecimal.valueOf(100))
-                    .divide(BigDecimal.valueOf(allContracts.size()), 1, java.math.RoundingMode.HALF_UP);
-        req.setAttribute("nbUtilisateurs", allUsers.size());
-        req.setAttribute("nbClients", allUsers.stream().filter(u -> u.getUserType() == UserType.CLIENT).count());
-        req.setAttribute("nbAgents", allUsers.stream().filter(u -> u.getUserType() == UserType.AGENT).count());
-        req.setAttribute("nbContrats", allContracts.size());
-        req.setAttribute("nbContratsActifs", activeContracts);
-        req.setAttribute("nbSinistres", allClaims.size());
-        req.setAttribute("nbSinistresEnCours", openClaims);
-        req.setAttribute("nbTypesAssurance", insuranceTypes.findAll().size());
-        req.setAttribute("montantPaiements", revenue);
-        req.setAttribute("paiementsEnRetard", latePayments);
-        req.setAttribute("tauxSinistres", claimRate);
-        req.getRequestDispatcher("/WEB-INF/views/admin/dashboard.jsp").forward(req, resp);
-    }*/
 
     private void showDashboard(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         List<User> allUsers = users.findAll();
@@ -207,7 +176,8 @@ public class AdminServlet extends HttpServlet {
         req.setCharacterEncoding("UTF-8");
         String path = adminPath(req);
         try {
-            if ("/admin/utilisateurs".equals(path)) updateRole(req);
+            if ("/admin/utilisateurs".equals(path) && "delete".equals(req.getParameter("action"))) deleteUser(req);
+            else if ("/admin/utilisateurs".equals(path)) updateRole(req);
             else if ("/admin/types-assurance".equals(path) && "delete".equals(req.getParameter("action"))) deleteInsuranceType(req);
             else if ("/admin/types-assurance".equals(path)) saveInsuranceType(req);
             else throw new IllegalArgumentException("Action inconnue.");
@@ -273,5 +243,29 @@ public class AdminServlet extends HttpServlet {
             insuranceTypes.update(type);
             req.getSession().setAttribute("adminMessage", "Type d'assurance mis à jour.");
         }
+    }
+
+    private void deleteUser(HttpServletRequest req) {
+        long id = Long.parseLong(req.getParameter("userId"));
+        User user = users.findById(id);
+        if (user == null) throw new IllegalArgumentException("Utilisateur introuvable.");
+
+        Object currentId = req.getSession().getAttribute("userId");
+        if (currentId instanceof Long loggedInId && loggedInId == id) {
+            throw new IllegalStateException("Vous ne pouvez pas supprimer votre propre compte.");
+        }
+
+        boolean hasContracts = contracts.findAll().stream()
+            .anyMatch(c -> c.getUser() != null && c.getUser().getId().equals(id));
+        if (hasContracts) {
+            throw new IllegalStateException("Cet utilisateur possède des contrats et ne peut pas être supprimé.");
+        }
+
+        try {
+            users.delete(user);
+        } catch (PersistenceException e) {
+            throw new IllegalStateException("Suppression impossible : cet utilisateur est référencé par d'autres données.");
+        }
+        req.getSession().setAttribute("adminMessage", "Utilisateur supprimé.");
     }
 }
