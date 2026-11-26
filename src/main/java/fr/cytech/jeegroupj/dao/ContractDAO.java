@@ -4,6 +4,15 @@ import fr.cytech.jeegroupj.config.JpaUtil;
 import fr.cytech.jeegroupj.model.Contract;
 import fr.cytech.jeegroupj.model.enums.ContractStatus;
 import jakarta.persistence.EntityManager;
+import fr.cytech.jeegroupj.model.User;
+import fr.cytech.jeegroupj.model.InsuranceType;
+import fr.cytech.jeegroupj.model.Coverage;
+import fr.cytech.jeegroupj.model.enums.UserType;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Set;
+import java.util.HashSet;
 
 import java.util.List;
 
@@ -116,5 +125,114 @@ public class ContractDAO extends GenericDAO<Contract> {
             return contract;
         }
     }
+
+    /**
+     * Finds a contract and loads its coverages for editing.
+     */
+    public Contract findByIdForEdit(Long contractId) {
+        EntityManager em = JpaUtil.getEntityManager();
+        try (em) {
+            Contract contract = em.find(Contract.class, contractId);
+            if (contract != null) {
+                contract.getCoverages().size();
+            }
+            return contract;
+        }
+    }
+
+
+    /**
+     * Updates an existing contract.
+     *
+     * @return true if the contract was updated,
+     *         false if it does not exist
+     */
+    public boolean updateDetails(
+        Long contractId,
+        Long clientId,
+        Long typeId,
+        LocalDate startDate,
+        LocalDate endDate,
+        BigDecimal premium,
+        Set<Long> coverageIds) {
+
+        return executeInTransaction(em -> {
+
+            // Find the existing contract.
+            Contract contract =
+                em.find(Contract.class, contractId);
+
+            if (contract == null) {
+                return false;
+            }
+
+            // Retrieve the selected client and insurance type.
+            User client = em.find(User.class, clientId);
+
+            InsuranceType type =
+                em.find(InsuranceType.class, typeId);
+
+            if (client == null
+                || client.getUserType() != UserType.CLIENT
+                || type == null) {
+                throw new IllegalArgumentException(
+                    "Invalid client or insurance type");
+            }
+
+            // Retrieve the selected coverages.
+            Set<Coverage> selectedCoverages = new HashSet<>();
+
+            for (Long coverageId : coverageIds) {
+                Coverage coverage =
+                    em.find(Coverage.class, coverageId);
+
+                if (coverage == null) {
+                    throw new IllegalArgumentException(
+                        "Invalid coverage");
+                }
+
+                selectedCoverages.add(coverage);
+            }
+
+            // Update the contract fields.
+            contract.setUser(client);
+            contract.setInsuranceType(type);
+            contract.setStartDate(startDate);
+            contract.setEndDate(endDate);
+            contract.setPremium(premium);
+
+            // Replace the selected coverages.
+            contract.getCoverages().clear();
+            contract.getCoverages().addAll(selectedCoverages);
+
+            return true;
+        });
+    }
+
+
+    /**
+     * Suspends an active contract.
+     *
+     * @return false if the contract does not exist
+     */
+    public boolean suspendContract(Long contractId) {
+
+        return executeInTransaction(em -> {
+            Contract contract =
+                em.find(Contract.class, contractId);
+
+            if (contract == null) {
+                return false;
+            }
+            if (contract.getStatus() != ContractStatus.ACTIVE) {
+                throw new IllegalStateException(
+                    "Only active contracts can be suspended");
+            }
+            contract.setStatus(ContractStatus.SUSPENDED);
+            return true;
+        });
+    }
+
+
 
 }

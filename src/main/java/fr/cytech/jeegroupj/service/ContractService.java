@@ -20,6 +20,10 @@ import fr.cytech.jeegroupj.model.Coverage;
 import fr.cytech.jeegroupj.model.enums.UserType;
 
 import java.math.BigDecimal;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Set;
 import java.time.LocalDate;
 
 public class ContractService {
@@ -210,6 +214,94 @@ public class ContractService {
         // Save the contract to MySQL.
         contractDAO.save(contract);
     }
+
+    /**
+     * Returns a contract for the agent edit form.
+     */
+    public Contract getContractForEdit(Long contractId) {
+        return contractDAO.findByIdForEdit(contractId);
+    }
+
+
+    /**
+     * Validates and updates an existing contract.
+     */
+    public boolean updateContract(
+        Long contractId,
+        Long clientId,
+        Long typeId,
+        LocalDate startDate,
+        LocalDate endDate,
+        BigDecimal premium,
+        String[] coverageIds) {
+
+        // Validate identifiers.
+        if (contractId == null || contractId <= 0
+            || clientId == null || clientId <= 0
+            || typeId == null || typeId <= 0) {
+            throw new IllegalArgumentException(
+                "Invalid identifiers");
+        }
+
+        // Validate dates.
+        if (startDate == null || endDate == null
+            || !endDate.isAfter(startDate)) {
+            throw new IllegalArgumentException(
+                "End date must be after start date");
+        }
+
+        // Validate the premium.
+        if (premium == null
+            || premium.signum() <= 0
+            || premium.scale() > 2
+            || premium.precision() > 12) {
+            throw new IllegalArgumentException(
+                "Invalid premium");
+        }
+
+        // Convert coverage IDs.
+        Set<Long> selectedCoverageIds = new HashSet<>();
+
+        if (coverageIds != null) {
+            for (String id : coverageIds) {
+
+                Long coverageId = Long.parseLong(id);
+
+                if (coverageId <= 0) {
+                    throw new IllegalArgumentException(
+                        "Invalid coverage identifier");
+                }
+
+                selectedCoverageIds.add(coverageId);
+            }
+        }
+
+        // Update the contract.
+        return contractDAO.updateDetails(
+            contractId,
+            clientId,
+            typeId,
+            startDate,
+            endDate,
+            premium,
+            selectedCoverageIds
+        );
+    }
+
+
+    /**
+     * Suspends an existing contract.
+     */
+    public boolean suspendContract(Long contractId) {
+
+        if (contractId == null || contractId <= 0) {
+            throw new IllegalArgumentException(
+                "Invalid contract identifier");
+        }
+
+        return contractDAO.suspendContract(contractId);
+    }
+
 
 
 }

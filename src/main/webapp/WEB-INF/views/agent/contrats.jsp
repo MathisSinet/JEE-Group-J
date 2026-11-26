@@ -120,9 +120,29 @@
                                         </td>
 
                                         <td>
-                                            <span class="text-secondary">
-                                                Actions à développer
-                                            </span>
+                                            <a class="btn btn-sm btn-outline-secondary"
+                                               href="${ctx}/agent/contrats/modifier?id=${contract.id}">
+                                                Modifier
+                                            </a>
+
+
+                                            <c:if test="${contract.status eq 'ACTIVE'}">
+
+                                                <form method="post"
+                                                      action="${ctx}/agent/contrats/suspendre"
+                                                      class="d-inline"
+                                                      onsubmit="return confirm('Voulez-vous suspendre ce contrat ?');">
+
+                                                    <input type="hidden"
+                                                           name="id"
+                                                           value="${contract.id}">
+
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-outline-warning">
+                                                        Suspendre
+                                                    </button>
+                                                </form>
+                                            </c:if>
                                         </td>
                                     </tr>
                                 </c:forEach>
