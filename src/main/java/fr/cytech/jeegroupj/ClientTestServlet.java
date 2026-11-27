@@ -14,8 +14,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 /** Demo-only controller that renders the client views with in-memory sample data. */
 @WebServlet(urlPatterns = {
-        "/client/garanties",
-        "/client/paiements",
+        "/client/garanties"
 })
 public class ClientTestServlet extends HttpServlet {
     private static final String VIEWS = "/WEB-INF/views/client/";
@@ -35,13 +34,13 @@ public class ClientTestServlet extends HttpServlet {
                 request.setAttribute("contrats", List.of(contract()));
                 yield "garanties.jsp";
             }
-            case "/client/paiements" -> {
+            case "/client/payments" -> {
                 request.setAttribute("echeances", List.of(payment()));
                 request.setAttribute("paiements", List.of(payment()));
                 request.setAttribute("pageCourante", 1);
                 request.setAttribute("nbPages", 1);
                 request.setAttribute("totalPaiements", 1);
-                yield "paiements.jsp";
+                yield "payments.jsp";
             }
             default -> throw new IllegalStateException("Route de démonstration inconnue : " + path);
         };

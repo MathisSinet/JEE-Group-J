@@ -42,6 +42,9 @@ public final class JpaUtil {
                 "JEEJPU",
                 properties
         );
+
+        dropNotNullConstraint("payment", "date");
+        dropNotNullConstraint("payment", "method");
     }
 
     /**
@@ -95,5 +98,32 @@ public final class JpaUtil {
         }
 
         emf = null;
+    }
+
+    private static void dropNotNullConstraint(String table, String column) {
+        String lookupSql = "SELECT COLUMN_TYPE, IS_NULLABLE " +
+            "FROM information_schema.COLUMNS " +
+            "WHERE TABLE_SCHEMA = DATABASE() " +
+            "AND TABLE_NAME = '" + table +"' " +
+            "AND COLUMN_NAME = '" + column + "'";
+
+        try (EntityManager em = getEntityManager()) {
+            em.getTransaction().begin();
+
+            Object[] result = (Object[]) em.createNativeQuery(lookupSql, Object[].class)
+                .getSingleResult();
+
+            if (result != null && "NO".equalsIgnoreCase(String.valueOf(result[1]))) {
+                String columnType = String.valueOf(result[0]);
+
+                String alterSql = "ALTER TABLE " + table + " MODIFY COLUMN `" + column + "` " + columnType + " NULL";
+                em.createNativeQuery(alterSql).executeUpdate();
+            }
+
+            em.getTransaction().commit();
+        }
+        catch (Exception e) {
+            System.err.println("Could not alter column constraint: " + e.getMessage());
+        }
     }
 }
