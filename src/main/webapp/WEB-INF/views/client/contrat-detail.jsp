@@ -24,7 +24,7 @@
             <h1>Contrat <c:out value="${contract.contractNumber}"/> <t:statusBadge value="${contract.status}"/></h1>
         </div>
         <c:if test="${contract.status eq 'ACTIF'}">
-            <a class="ag-btn ag-btn--primary" href="${ctx}/client/sinistres/nouveau?contratId=${contract.id}">Déclarer un sinistre</a>
+            <a class="ag-btn ag-btn--primary" href="${ctx}/client/claim-form?contratId=${contract.id}">Déclarer un sinistre</a>
         </c:if>
     </header>
 

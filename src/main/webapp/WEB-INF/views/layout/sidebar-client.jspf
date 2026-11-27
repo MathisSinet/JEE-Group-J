@@ -27,7 +27,7 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>
         Mes paiements
     </a>
-    <a class="ag-nav-link ${activeMenu eq 'sinistres' ? 'is-active' : ''}" href="${ctx}/client/sinistres" ${activeMenu eq 'sinistres' ? 'aria-current="page"' : ''}>
+    <a class="ag-nav-link ${activeMenu eq 'sinistres' ? 'is-active' : ''}" href="${ctx}/client/claims" ${activeMenu eq 'sinistres' ? 'aria-current="page"' : ''}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5"/><path d="M12 18v.01"/></svg>
         Mes sinistres
     </a>
@@ -42,7 +42,7 @@
 
     <div class="ag-sidebar-spacer"></div>
     <div class="ag-sidebar-user">
-        <strong><c:out value="${sessionScope.utilisateur.prenom} ${sessionScope.utilisateur.nom}"/></strong>
+        <strong><c:out value="${sessionScope.userFirstName} ${sessionScope.userLastName}"/></strong>
         Client
         <a href="${ctx}/logout">Se déconnecter</a>
     </div>
