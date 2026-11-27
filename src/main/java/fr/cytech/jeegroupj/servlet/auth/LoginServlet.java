@@ -52,7 +52,7 @@ public class LoginServlet extends HttpServlet {
             return;
         }
 
-        SessionService.create(req, user.getId());
+        SessionService.create(req, user);
         String destination = user.getUserType() == UserType.ADMIN
             ? "/admin/dashboard" : "/client/dashboard";
         resp.sendRedirect(req.getContextPath() + destination);
