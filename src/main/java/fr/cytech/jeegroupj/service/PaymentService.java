@@ -46,7 +46,6 @@ public class PaymentService {
     public static PaymentDTO getNextPaymentForClient(Long userId) {
         if (userId == null) return null;
         Payment payment = new PaymentDAO().getNextPaymentForUser(userId);
-        System.out.println("Payment :" + payment);
         if (payment == null) return null;
         return PaymentDTO.fromPayment(payment, payment.getContract());
     }
