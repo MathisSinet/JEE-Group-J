@@ -44,4 +44,27 @@ public class ClaimDAO extends GenericDAO<Claim> {
     public List<Claim> getFromUserIdWithContracts(Long userId) {
         return getFromUserId(userId, true);
     }
+
+    public Claim findByIdAndUserIdWithDetails(Long claimId, Long userId) {
+        EntityManager em = JpaUtil.getEntityManager();
+        try (em) {
+            String jpql = "SELECT c FROM Claim c "
+                + "JOIN FETCH c.contract contract "
+                + "JOIN FETCH contract.insuranceType "
+                + "JOIN FETCH c.claimType "
+                + "WHERE c.id = :claimId AND contract.user.id = :userId";
+
+            Claim claim = em.createQuery(jpql, Claim.class)
+                .setParameter("claimId", claimId)
+                .setParameter("userId", userId)
+                .getResultStream()
+                .findFirst()
+                .orElse(null);
+
+            if (claim != null) {
+                claim.getContract().getCoverages().size();
+            }
+            return claim;
+        }
+    }
 }

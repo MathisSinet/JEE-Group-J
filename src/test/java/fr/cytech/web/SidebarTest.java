@@ -43,6 +43,8 @@ class SidebarTest {
                     route = "payments";
                 } else if (item.equals("sinistres")) {
                     route = "claims";
+                } else if (item.equals("garanties")) {
+                    route = "coverages";
                 } else if (item.equals("profil")) {
                     route = "profile";
                 }

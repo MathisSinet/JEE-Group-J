@@ -170,6 +170,9 @@
                                             </c:otherwise>
                                         </c:choose>
                                     </td>
+                                    <td>
+                                        <a class="ag-link" href="${ctx}/client/claims/detail?id=${claim.id}">Détails</a>
+                                    </td>
                                 </tr>
                             </c:forEach>
 

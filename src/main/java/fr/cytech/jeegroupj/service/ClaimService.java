@@ -84,4 +84,11 @@ public class ClaimService {
 
         return new ClaimDAO().save(claim);
     }
+
+    public static Claim getClaimDetail(Long claimId, Long userId) {
+        if (claimId == null || userId == null) {
+            return null;
+        }
+        return new ClaimDAO().findByIdAndUserIdWithDetails(claimId, userId);
+    }
 }
