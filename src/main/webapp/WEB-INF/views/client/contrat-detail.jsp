@@ -3,12 +3,15 @@
   La servlet doit vérifier que le contrat appartient bien au client connecté (sinon 403/404).
 
   Attributs de requête :
-    contrat    : Contrat  champs : id, numero, typeAssurance.nom, dateDebut, dateFin, prime, statut,
+    contract    : Contrat  champs : id, numero, typeAssurance.nom, dateDebut, dateFin, prime, statut,
                           garanties (List<Garantie> : nom, description)
     payments  : List<Paiement>  payments du contrat : date, montant, modePaiement, statut
     sinistres  : List<Sinistre>  sinistres du contrat : id, numero, dateSinistre, typeSinistre, statut
 --%>
-<%--@elvariable id="payments" type="java.util.List" --%>
+<%--@elvariable id="contract" type="fr.cytech.jeegroupj.dto.ContractSummary" --%>
+<%--@elvariable id="payments" type="java.util.List<fr.cytech.jeegroupj.model.Payment>" --%>
+<%--@elvariable id="claims" type="java.util.List<fr.cytech.jeegroupj.model.Claim>" --%>
+<%--@elvariable id="coverages" type="java.util.List<fr.cytech.jeegroupj.model.Coverage>" --%>
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
