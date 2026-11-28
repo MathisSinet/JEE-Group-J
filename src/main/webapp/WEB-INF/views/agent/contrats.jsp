@@ -38,8 +38,7 @@
                     <label class="form-label fw-semibold small">Type d'assurance</label>
                     <select name="type" class="form-select">
                         <option value="">Tous</option>
-                        <option>Automobile</option><option>Habitation</option><option>Santé</option>
-                        <option>Voyage</option><option>Professionnelle</option>
+                        <c:forEach items="${applicationScope.typesAssurance}" var="t"><option><c:out value="${t.name}"/></option></c:forEach>
                     </select>
                 </div>
                 <div class="col-md-auto d-grid">

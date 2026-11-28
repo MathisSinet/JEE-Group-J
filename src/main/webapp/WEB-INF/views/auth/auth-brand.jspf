@@ -1,4 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <section class="ag-auth__brand">
 <div class="ag-brand" style="padding:0">
     <img src="${ctx}/img/Haddachurance" alt="Haddachurance" height="44">
@@ -7,5 +8,5 @@
     <h1>Vos contrats, vos garanties et vos sinistres au même endroit.</h1>
     <p>Consultez vos contrats, déclarez un sinistre en quelques minutes et posez vos questions à l'assistant.</p>
 </div>
-<div style="font-size:14px">Automobile · Habitation · Santé · Voyage · Professionnelle</div>
+<div style="font-size:14px"><c:forEach items="${applicationScope.typesAssurance}" var="t" varStatus="s"><c:out value="${t.name}"/><c:if test="${!s.last}"> · </c:if></c:forEach></div>
 </section>
