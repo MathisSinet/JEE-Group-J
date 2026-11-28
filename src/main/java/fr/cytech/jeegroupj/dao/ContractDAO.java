@@ -5,6 +5,7 @@ import fr.cytech.jeegroupj.model.Contract;
 import fr.cytech.jeegroupj.model.enums.ContractStatus;
 import jakarta.persistence.EntityManager;
 
+import java.util.Collections;
 import java.util.List;
 
 public class ContractDAO extends GenericDAO<Contract> {
@@ -53,6 +54,20 @@ public class ContractDAO extends GenericDAO<Contract> {
         try (em) {
             return em.createQuery(jpql, Contract.class)
                 .setParameter("userId", userId)
+                .getResultList();
+        }
+    }
+
+    public List<Contract> findActiveByUserId(Long userId, int limit) {
+        if (limit <= 0) return Collections.emptyList();
+        EntityManager em = JpaUtil.getEntityManager();
+        String jpql = "SELECT c FROM Contract c "
+            + "WHERE c.user.id = :userId AND c.status = ACTIVE "
+            + "ORDER BY c.startDate DESC LIMIT :limit ";
+        try (em) {
+            return em.createQuery(jpql, Contract.class)
+                .setParameter("userId", userId)
+                .setParameter("limit", limit)
                 .getResultList();
         }
     }
@@ -140,6 +155,29 @@ public class ContractDAO extends GenericDAO<Contract> {
                 .setParameter("contractId", contractId)
                 .setParameter("userId", userId)
                 .getSingleResultOrNull();
+        }
+    }
+
+    public long countByUserId(Long userId) {
+        EntityManager em = JpaUtil.getEntityManager();
+        String jpql = "SELECT Count(c) FROM Contract c "
+            + "WHERE c.user.id = :userId";
+        try (em) {
+            return em.createQuery(jpql, Long.class)
+                .setParameter("userId", userId)
+                .getSingleResult();
+        }
+    }
+
+    public long countByUserIdAndStatus(Long userId, ContractStatus status) {
+        EntityManager em = JpaUtil.getEntityManager();
+        String jpql = "SELECT Count(c) FROM Contract c "
+            + "WHERE c.user.id = :userId AND c.status = :status";
+        try (em) {
+            return em.createQuery(jpql, Long.class)
+                .setParameter("userId", userId)
+                .setParameter("status", status)
+                .getSingleResult();
         }
     }
 }

@@ -38,8 +38,6 @@ public class ClientPaymentsServlet extends HttpServlet {
         req.setAttribute("nbPages", pagination.getMaxPage());
         req.setAttribute("total", prevPayments.size());
 
-        System.out.println(pagination.getMaxPage());
-
         req.getRequestDispatcher(JSP).forward(req, resp);
     }
 }

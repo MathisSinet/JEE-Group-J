@@ -30,6 +30,15 @@ public class ContractService {
             .toList();
     }
 
+    public List<ContractSummary> getNActiveContractsByClientId(Long userId, int limit) {
+        Objects.requireNonNull(userId, "Identifiant requis");
+
+        return contractDAO.findActiveByUserId(userId, limit)
+            .stream()
+            .map(ContractSummary::fromContract)
+            .toList();
+    }
+
     public List<Contract> getContractsByClientIdWithCoverages(
         Long userId, ContractStatus status) {
 
@@ -66,5 +75,11 @@ public class ContractService {
             contractId, userId);
     }
 
+    public long countContractsFromClient(Long userId) {
+        return contractDAO.countByUserId(userId);
+    }
 
+    public long countActiveContractsFromClient(Long userId) {
+        return contractDAO.countByUserIdAndStatus(userId, ContractStatus.ACTIVE);
+    }
 }
