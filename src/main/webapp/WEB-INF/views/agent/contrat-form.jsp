@@ -19,7 +19,7 @@
         </nav>
         <h1 class="h3 fw-bold mb-4">
             <c:choose>
-                <c:when test="${edition}">Modifier le contrat <c:out value="${contrat.number}"/></c:when>
+                <c:when test="${edition}">Modifier le contrat <c:out value="${contrat.contractNumber}"/></c:when>
                 <c:otherwise>Nouveau contrat</c:otherwise>
             </c:choose>
         </h1>
@@ -36,14 +36,29 @@
 
             <div class="row g-3">
                 <div class="col-md-6">
+                    <label class="form-label fw-semibold"
+                           for="contractNumber">
+                        Numéro de contrat
+                    </label>
+                    <input type="number"
+                           class="form-control"
+                           id="contractNumber"
+                           name="contractNumber"
+                           value="${edition ? contrat.contractNumber : ''}"
+                           ${edition ? 'readonly' : ''}
+                           required>
+                </div>
+                <div class="col-md-6">
                     <label class="form-label fw-semibold" for="clientId">Client</label>
                     <select class="form-select" id="clientId" name="clientId" required>
                         <option value="">Choisir un client</option>
                         <c:forEach var="cl" items="${clients}">
-                            <option value="${cl.id}" ${edition and contrat.client.id == cl.id ? 'selected' : ''}>
-                                <c:out value="${cl.prenom} ${cl.nom}"/>
+                            <option value="${cl.id}"
+                                ${edition and contrat.user.id eq cl.id ? 'selected' : ''}>
+                                <c:out value="${cl.firstname} ${cl.lastname}"/>
                             </option>
                         </c:forEach>
+
                     </select>
                 </div>
                 <div class="col-md-6">
@@ -51,7 +66,8 @@
                     <select class="form-select" id="typeId" name="typeId" required>
                         <option value="">Choisir un type</option>
                         <c:forEach var="t" items="${types}">
-                            <option value="${t.id}" ${edition and contrat.type.id == t.id ? 'selected' : ''}>
+                            <option value="${t.id}"
+                                ${edition and contrat.insuranceType.id eq t.id ? 'selected' : ''}>
                                 <c:out value="${t.name}"/>
                             </option>
                         </c:forEach>
@@ -72,24 +88,22 @@
                     <input type="number" step="0.01" min="0.01" class="form-control" id="premium" name="premium"
                            value="${edition ? contrat.premium : ''}" required>
                 </div>
-                <c:if test="${edition}">
-                    <div class="col-md-4">
-                        <label class="form-label fw-semibold" for="status">Statut</label>
-                        <select class="form-select" id="status" name="status">
-                            <c:forEach var="s" items="${statuts}">
-                                <option value="${s}" ${contrat.status == s ? 'selected' : ''}>${s}</option>
-                            </c:forEach>
-                        </select>
-                    </div>
-                </c:if>
                 <div class="col-12">
                     <label class="form-label fw-semibold d-block">Garanties</label>
-                    <c:forEach var="g" items="${garanties}">
+                    <c:forEach var="coverage" items="${coverages}">
                         <div class="form-check form-check-inline">
-                            <input class="form-check-input" type="checkbox" name="garantieIds"
-                                   value="${g.id}" id="g${g.id}"
-                                   ${edition and contrat.coverageIds.contains(g.id) ? 'checked' : ''}>
-                            <label class="form-check-label" for="g${g.id}"><c:out value="${g.name}"/></label>
+
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   name="coverageIds"
+                                   value="${coverage.id}"
+                                   id="coverage${coverage.id}"
+                                ${edition and selectedCoverageIds.contains(coverage.id) ? 'checked' : ''}>
+                            <label class="form-check-label"
+                                   for="coverage${coverage.id}">
+                                <c:out value="${coverage.name}"/>
+                            </label>
+
                         </div>
                     </c:forEach>
                 </div>

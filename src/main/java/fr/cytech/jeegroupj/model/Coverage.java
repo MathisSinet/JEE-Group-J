@@ -30,6 +30,8 @@ public class Coverage {
         this.description = description;
     }
 
+    public Long getId() { return id; }
+
     public String getName() {
         return name;
     }
