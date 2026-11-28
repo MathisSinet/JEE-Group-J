@@ -174,10 +174,11 @@ h1, h2, .display-5, .display-6 { font-family: var(--ag-serif); font-weight: 400;
 .ag-col-main { flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
 .ag-col-side { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
 .ag-card h2 { margin: 0 0 12px; font-size: 1.25rem; }
-.ag-card--table { padding: 20px 20px 8px; }
+.ag-card--table { padding: 20px; }
 
 /* ================= KPI ================= */
 .ag-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.ag-kpis + .ag-row { margin-top: 24px; }
 .ag-kpi { background: var(--ag-surface); border: 1px solid var(--ag-border); border-radius: var(--ag-radius); padding: 20px; }
 .ag-kpi__label { font-size: 14px; color: var(--ag-muted); }
 .ag-kpi__value { font-size: 34px; font-weight: 700; margin-top: 6px; }

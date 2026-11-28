@@ -23,6 +23,7 @@ public class ProfileServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         User user = UserService.getCurrentUser(req);
+        req.getSession().setAttribute("utilisateur", user);
         req.setAttribute("client", user);
         req.getRequestDispatcher(JSP).forward(req, resp);
     }
@@ -42,6 +43,7 @@ public class ProfileServlet extends HttpServlet {
             req.setAttribute("errors", e.getErrorMap());
         }
 
+        req.getSession().setAttribute("utilisateur", user);
         req.setAttribute("client", user);
         req.getRequestDispatcher(JSP).forward(req, resp);
     }
@@ -60,6 +62,7 @@ public class ProfileServlet extends HttpServlet {
             req.setAttribute("errorsPassword", e.getErrorMap());
         }
 
+        req.getSession().setAttribute("utilisateur", user);
         req.setAttribute("client", user);
         req.getRequestDispatcher(JSP).forward(req, resp);
     }

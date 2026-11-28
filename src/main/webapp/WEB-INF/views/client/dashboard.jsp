@@ -22,7 +22,7 @@
 <main class="ag-main">
     <header class="ag-page-header">
         <div>
-            <h1>Bonjour <c:out value="${sessionScope.utilisateur.prenom}"/></h1>
+            <h1>Bonjour <c:out value="${sessionScope.utilisateur.firstname}"/></h1>
             <p>Voici l'état de vos contrats, paiements et sinistres.</p>
         </div>
         <a class="ag-btn ag-btn--primary" href="${ctx}/client/sinistres/nouveau">Déclarer un sinistre</a>
