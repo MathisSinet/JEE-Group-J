@@ -57,6 +57,18 @@ public class ContractDAO extends GenericDAO<Contract> {
         }
     }
 
+    public List<Contract> findByUserIdWithCoverages(Long userId) {
+        EntityManager em = JpaUtil.getEntityManager();
+        String jpql = "SELECT c FROM Contract c "
+            + "JOIN FETCH c.coverages "
+            + "WHERE c.user.id = :userId";
+        try (em) {
+            return em.createQuery(jpql, Contract.class)
+                .setParameter("userId", userId)
+                .getResultList();
+        }
+    }
+
     /**
      * Returns all contracts from a given insurance type
      * @param insuranceTypeId insurance type id

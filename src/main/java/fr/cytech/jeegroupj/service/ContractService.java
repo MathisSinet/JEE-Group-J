@@ -30,6 +30,16 @@ public class ContractService {
             .toList();
     }
 
+    public List<Contract> getContractsByClientIdWithCoverages(
+        Long userId, ContractStatus status) {
+
+        return contractDAO.findByUserIdWithCoverages(userId)
+            .stream()
+            .filter(c -> status == null
+                || c.getStatus() == status)
+            .toList();
+    }
+
     private ContractStatus parseStatut(String statut) {
         if (statut == null || statut.isBlank()) {
             return null;
