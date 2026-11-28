@@ -72,6 +72,29 @@ public class AdminServlet extends HttpServlet {
         }
     }
 
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        req.setCharacterEncoding("UTF-8");
+        String path = adminPath(req);
+        boolean delete = "delete".equals(req.getParameter("action"));
+        String destination = path;
+        try {
+            switch (path) {
+                case "/admin/utilisateurs" -> { if (delete) deleteUser(req); else updateRole(req); }
+                case "/admin/types-assurance" -> { if (delete) deleteInsuranceType(req); else saveInsuranceType(req); }
+                case "/admin/garanties" -> { if (delete) deleteCoverage(req); else saveCoverage(req); }
+                case "/admin/contrats" -> updateContractCoverages(req);
+                default -> {
+                    destination = "/admin/dashboard";
+                    throw new IllegalArgumentException("Action inconnue.");
+                }
+            }
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            req.getSession().setAttribute("adminMessage", e.getMessage());
+        }
+        resp.sendRedirect(req.getContextPath() + destination);
+    }
+
     private void showDashboard(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         List<User> allUsers = users.findAll();
         var allContracts = contracts.findAll();
@@ -163,7 +186,6 @@ public class AdminServlet extends HttpServlet {
     }
 
     // ===================== Types d'assurance =====================
-
     private void showInsuranceTypes(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         List<InsuranceType> types = insuranceTypes.findAllWithCoverages();
         Map<Long, List<Coverage>> coveragesByType = new HashMap<>();
@@ -236,7 +258,6 @@ public class AdminServlet extends HttpServlet {
     }
 
     // ===================== Garanties =====================
-
     private void showCoverages(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setAttribute("garanties", sortedCoverages(coverages.findAll()));
         req.setAttribute("compteurs", coverages.countContractsByCoverage());
@@ -284,7 +305,6 @@ public class AdminServlet extends HttpServlet {
     }
 
     // ===================== Contrats =====================
-
     private void showContracts(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         List<Contract> all = contracts.findAllWithCoverages();
         Map<Long, List<Coverage>> coveragesByContract = new HashMap<>();
@@ -319,7 +339,6 @@ public class AdminServlet extends HttpServlet {
     }
 
     // ===================== Utilisateurs =====================
-
     private void deleteUser(HttpServletRequest req) {
         long id = Long.parseLong(req.getParameter("userId"));
         User user = users.findById(id);
@@ -358,38 +377,7 @@ public class AdminServlet extends HttpServlet {
         req.getSession().setAttribute("adminMessage", "Rôle mis à jour.");
     }
 
-    // ===================== POST =====================
-
-    @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        req.setCharacterEncoding("UTF-8");
-        String path = adminPath(req);
-        boolean delete = "delete".equals(req.getParameter("action"));
-        String destination = path;
-        try {
-            switch (path) {
-                case "/admin/utilisateurs" -> { if (delete) deleteUser(req); else updateRole(req); }
-                case "/admin/types-assurance" -> { if (delete) deleteInsuranceType(req); else saveInsuranceType(req); }
-                case "/admin/garanties" -> { if (delete) deleteCoverage(req); else saveCoverage(req); }
-                case "/admin/contrats" -> updateContractCoverages(req);
-                default -> {
-                    destination = "/admin/dashboard";
-                    throw new IllegalArgumentException("Action inconnue.");
-                }
-            }
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            req.getSession().setAttribute("adminMessage", e.getMessage());
-            // En cas d'erreur sur l'association des garanties, on revient sur le contrat édité
-            String contractId = req.getParameter("contractId");
-            if ("/admin/contrats".equals(path) && contractId != null && contractId.matches("\\d+")) {
-                destination = path + "?edit=" + contractId;
-            }
-        }
-        resp.sendRedirect(req.getContextPath() + destination);
-    }
-
     // ===================== Utilitaires =====================
-
     private String adminPath(HttpServletRequest req) {
         return req.getServletPath() + (req.getPathInfo() == null ? "" : req.getPathInfo());
     }
