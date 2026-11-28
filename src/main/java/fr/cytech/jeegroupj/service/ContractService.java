@@ -33,14 +33,16 @@ public class ContractService {
     public List<ContractSummary> getContractsByClientId(
         Long userId, String statut) {
 
-        Objects.requireNonNull(userId, "Identifiant requis");
+        return getContractsByClientId(userId, parseStatut(statut));
+    }
 
-        ContractStatus filtre = parseStatut(statut);
+    public List<ContractSummary> getContractsByClientId(Long userId, ContractStatus status) {
+        Objects.requireNonNull(userId, "Identifiant requis");
 
         return contractDAO.findByUserId(userId)
             .stream()
-            .filter(c -> filtre == null
-                || c.getStatus() == filtre)
+            .filter(c -> status == null
+                || c.getStatus() == status)
             .map(ContractSummary::fromContract)
             .toList();
     }

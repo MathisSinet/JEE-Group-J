@@ -50,8 +50,8 @@
 </section>
 
 
-    <section class="container pb-5">
-        <h2 class="h3 fw-bold mb-4">Comment ça marche</h2>
+    <section class="band-cream"><div class="container py-5">
+        <h2 class="h3 fw-bold mb-4">Comment ça marche ?</h2>
         <div class="row align-items-center text-center g-4">
 
             <div class="col-md">
@@ -83,9 +83,10 @@
             </div>
 
         </div>
+    </div>
     </section>
 
-    <section class="container py-5">
+    <section class="band-navy"><div class="container py-5">
         <div class="row align-items-center g-5">
             <div class="col-lg-6">
                 <div class="text-uppercase fw-semibold small" style="color: var(--ag-teal);">Nos statistiques</div>
@@ -93,7 +94,7 @@
                     Parce qu'on ne vous promet pas la lune…
                 </h2>
                 <p class="text-secondary mt-3">
-                    Choisir AssurGest, c'est choisir une assurance très très cher puisqu'on a aucun client
+                    Choisir Haddachurance, c'est choisir une assurance très très cher puisqu'on a aucun client
 
                 </p>
                 <a class="btn btn-outline-primary btn-lg mt-3" href="${pageContext.request.contextPath}/register">
@@ -103,26 +104,27 @@
 
             <div class="col-lg-6">
                 <div class="p-4 p-lg-5 rounded-4"
-                     style="background: linear-gradient(rgba(243,244,248,.85), rgba(243,244,248,.85)),
+                     style="background: linear-gradient(rgba(21,32,43,.7), rgba(21,32,43,.7)),
                             url('${pageContext.request.contextPath}/img/stats-bg.png') center/cover no-repeat;">
                     <div class="mb-4">
                         <span style="font-family: Georgia, serif; font-size: 3.5rem; font-weight: 700; color: var(--ag-navy);">Dernier</span>
-                        <span class="fw-semibold fs-5" style="color: var(--ag-teal);">assureur de France au classement</span>
+                        <div class="fw-semibold fs-5">assureur de France au classement</div>
                     </div>
                     <div class="mb-4">
                         <span style="font-family: Georgia, serif; font-size: 3.5rem; font-weight: 700; color: var(--ag-navy);">6</span>
-                        <span class="fw-semibold fs-5" style="color: var(--ag-teal);">conseillers qui n'ont aucune expérience</span>
+                        <div class="fw-semibold fs-5">conseillers qui n'ont aucune expérience</div>
                     </div>
                     <div class="mb-0">
                         <span style="font-family: Georgia, serif; font-size: 3.5rem; font-weight: 700; color: var(--ag-navy);">1</span>
-                        <span class="fw-semibold fs-5" style="color: var(--ag-teal);">agence : CY 113 (uniquement le mercredi de 13h à 14h30)</span>
+                        <div class="fw-semibold fs-5">agence : CY 113 (uniquement le mercredi de 13h à 14h30)</div>
                     </div>
                 </div>
             </div>
         </div>
+    </div>
     </section>
 
-    <section class="container pb-5">
+    <section class="container py-5">
         <h2 class="h3 fw-bold mb-4">Nos garanties</h2>
         <div class="row g-3">
             <div class="col-6 col-md-4">

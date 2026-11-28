@@ -19,16 +19,21 @@ import fr.cytech.jeegroupj.model.enums.UserType;
 public class LoginServlet extends HttpServlet {
     private static final String JSP = "/WEB-INF/views/auth/login.jsp";
 
+
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
         throws ServletException, IOException {
-        User user = SessionService.getUser(request);
-        if (user != null) {
-            redirectByRole(request, response, user);
-            return;
+        if (SessionService.exists(request)) {
+            User user = UserService.getCurrentUser(request);
+            if (user != null) {
+                redirectByRole(request, response, user);
+                return;
+            }
         }
-        request.getRequestDispatcher(JSP).forward(request, response);
+        request.getRequestDispatcher(JSP)
+            .forward(request, response);
     }
+
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
@@ -49,31 +54,30 @@ public class LoginServlet extends HttpServlet {
             return;
         }
 
-        SessionService.create(req, user.getId());
+        SessionService.create(req, user);
         redirectByRole(req, resp, user);
     }
+
 
     /**
      * Redirects the user according to their role.
      */
-    private void redirectByRole(
-        HttpServletRequest request,
-        HttpServletResponse response,
-        User user) throws IOException {
-
+    private void redirectByRole(HttpServletRequest request,HttpServletResponse response,User user) throws IOException {
         String path;
-
-        if (user.getUserType() == UserType.AGENT) {
+        if (user.getUserType() == UserType.ADMIN) {
+            path = "/admin/dashboard";
+        }
+        else if (user.getUserType() == UserType.AGENT) {
             path = "/agent/contrats";
         }
         else if (user.getUserType() == UserType.CLIENT) {
             path = "/client/dashboard";
         }
         else {
-            // Temporary destination until the admin page is ready.
             path = "/";
         }
         response.sendRedirect(request.getContextPath() + path);
     }
+
 
 }

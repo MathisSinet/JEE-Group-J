@@ -25,7 +25,7 @@
             <h1>Bonjour <c:out value="${sessionScope.utilisateur.prenom}"/></h1>
             <p>Voici l'état de vos contrats, paiements et sinistres.</p>
         </div>
-        <a class="ag-btn ag-btn--primary" href="${ctx}/client/sinistres/nouveau">Déclarer un sinistre</a>
+        <a class="ag-btn ag-btn--primary" href="${ctx}/client/claim-form">Déclarer un sinistre</a>
     </header>
 
     <%@ include file="/WEB-INF/views/layout/flash.jspf" %>
@@ -107,7 +107,7 @@
             </span>
                     </div>
                     <t:sinistreStepper statut="${sinistreEnCours.statut}" dateDeclaration="${sinistreEnCours.dateDeclaration}"/>
-                    <p style="margin:12px 0 0"><a class="ag-link" href="${ctx}/client/sinistres/detail?id=${sinistreEnCours.id}">Voir le détail du sinistre</a></p>
+                    <p style="margin:12px 0 0"><a class="ag-link" href="${ctx}/client/claims/detail?id=${sinistreEnCours.id}">Voir le détail du sinistre</a></p>
                 </section>
             </c:if>
 

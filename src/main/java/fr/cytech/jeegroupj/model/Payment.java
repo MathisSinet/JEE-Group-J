@@ -22,14 +22,14 @@ public class Payment {
     )
     private BigDecimal amount;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private LocalDate date;
 
     @Column
     private LocalDate dueDate;
 
     @Enumerated(EnumType.STRING)
-    @Column
+    @Column(nullable = true)
     private PaymentMethod method;
 
     @Enumerated(EnumType.STRING)
