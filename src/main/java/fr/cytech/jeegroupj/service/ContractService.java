@@ -25,6 +25,7 @@ import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 import java.time.LocalDate;
+import java.time.ZoneId;
 
 public class ContractService {
 
@@ -304,6 +305,46 @@ public class ContractService {
         return contractDAO.suspendContract(contractId);
     }
 
+    /**
+     * Terminates an existing contract.
+     */
+    public boolean terminateContract(Long contractId) {
+
+        if (contractId == null || contractId <= 0) {
+            throw new IllegalArgumentException(
+                "Invalid contract identifier");
+        }
+
+        return contractDAO.terminateContract(contractId);
+    }
+
+
+    /**
+     * Validates and renews a contract.
+     */
+    public boolean renewContract(Long contractId, LocalDate newEndDate) {
+        if (contractId == null || contractId <= 0) {
+            throw new IllegalArgumentException(
+                "Invalid contract identifier");
+        }
+        if (newEndDate == null) {
+            throw new IllegalArgumentException(
+                "A new end date is required");
+        }
+        return contractDAO.renewContract(contractId, newEndDate);
+    }
+
+
+    /**
+     * Updates the status of outdated contracts.
+     */
+    public int expireOutdatedContracts() {
+
+        LocalDate today =
+            LocalDate.now(ZoneId.of("Europe/Paris"));
+
+        return contractDAO.expireOutdatedContracts(today);
+    }
 
 
 }

@@ -233,6 +233,29 @@ public class ContractDAO extends GenericDAO<Contract> {
         });
     }
 
+
+    /**
+     * Terminates a contract.
+     *
+     * @return false if the contract does not exist
+     */
+    public boolean terminateContract(Long contractId) {
+        return executeInTransaction(em -> {
+            Contract contract =
+                em.find(Contract.class, contractId);
+            if (contract == null) {
+                return false;
+            }
+            ContractStatus status = contract.getStatus();
+            if (status != ContractStatus.PENDING && status != ContractStatus.ACTIVE && status != ContractStatus.SUSPENDED) {
+                throw new IllegalStateException("Contract cannot be terminated");
+            }
+            contract.setStatus(ContractStatus.TERMINATED);
+            return true;
+        });
+    }
+
+
     public Contract findByIdAndUserId(Long contractId, Long userId) {
         EntityManager em = JpaUtil.getEntityManager();
         String jpql = "SELECT c FROM Contract c "
@@ -246,6 +269,68 @@ public class ContractDAO extends GenericDAO<Contract> {
                 .getSingleResultOrNull();
         }
     }
+
+
+    /**
+     * Renews an expired contract by extending its end date.
+     */
+    public boolean renewContract(Long contractId, LocalDate newEndDate) {
+        return executeInTransaction(em -> {
+            Contract contract = em.find(Contract.class, contractId);
+            if (contract == null) {
+                return false;
+            }
+            // Prevent modifications to terminated contracts.
+            if (contract.getStatus() == ContractStatus.TERMINATED) {
+                throw new IllegalStateException(
+                    "Terminated contracts cannot be modified");
+            }
+
+            if (contract.getStatus() != ContractStatus.EXPIRED) {
+                throw new IllegalStateException(
+                    "Only expired contracts can be renewed");
+            }
+            if (newEndDate == null
+                || !newEndDate.isAfter(LocalDate.now())
+                || !newEndDate.isAfter(contract.getEndDate())) {
+                throw new IllegalArgumentException(
+                    "Invalid renewal end date");
+            }
+            contract.setEndDate(newEndDate);
+            contract.setStatus(ContractStatus.ACTIVE);
+
+            return true;
+        });
+    }
+
+
+    /**
+     * Expires contracts whose end date has passed.
+     *
+     * @return the number of updated contracts
+     */
+    public int expireOutdatedContracts(LocalDate today) {
+
+        return executeInTransaction(em -> {
+
+            String jpql = """
+            UPDATE Contract c
+            SET c.status = :expired
+            WHERE c.endDate < :today
+            AND c.status IN (:pending, :active, :suspended)
+            """;
+
+            return em.createQuery(jpql)
+                .setParameter("expired", ContractStatus.EXPIRED)
+                .setParameter("today", today)
+                .setParameter("pending", ContractStatus.PENDING)
+                .setParameter("active", ContractStatus.ACTIVE)
+                .setParameter("suspended", ContractStatus.SUSPENDED)
+                .executeUpdate();
+        });
+    }
+
+
 }
 
 

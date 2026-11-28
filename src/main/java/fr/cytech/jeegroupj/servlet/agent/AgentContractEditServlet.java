@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
+import java.time.format.DateTimeParseException;import fr.cytech.jeegroupj.model.enums.ContractStatus;
 
 @WebServlet("/agent/contrats/modifier")
 public class AgentContractEditServlet extends HttpServlet {
@@ -73,6 +73,12 @@ public class AgentContractEditServlet extends HttpServlet {
 
         if (contract == null) {
             response.sendError(404);
+            return;
+        }
+
+        if (contract.getStatus() == ContractStatus.TERMINATED) {
+            response.sendError(
+                409, "Terminated contracts cannot be modified");
             return;
         }
 
@@ -196,8 +202,7 @@ public class AgentContractEditServlet extends HttpServlet {
             response.sendRedirect(
                 request.getContextPath() + "/agent/contrats");
 
-        } catch (IllegalArgumentException
-                 | DateTimeParseException exception) {
+        } catch (IllegalArgumentException | DateTimeParseException exception) {
 
             request.setAttribute(
                 "erreur",
@@ -206,6 +211,9 @@ public class AgentContractEditServlet extends HttpServlet {
 
             // Display the edit form again.
             doGet(request, response);
+        }
+        catch (IllegalStateException exception) {
+            response.sendError(409, "Terminated contracts cannot be modified");
         }
     }
 

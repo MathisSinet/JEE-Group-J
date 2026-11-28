@@ -120,10 +120,16 @@
                                         </td>
 
                                         <td>
-                                            <a class="btn btn-sm btn-outline-secondary"
-                                               href="${ctx}/agent/contrats/modifier?id=${contract.id}">
-                                                Modifier
-                                            </a>
+
+                                            <c:if test="${contract.status ne 'TERMINATED'}">
+
+                                                <a class="btn btn-sm btn-outline-secondary"
+                                                   href="${ctx}/agent/contrats/modifier?id=${contract.id}">
+                                                    Modifier
+                                                </a>
+
+                                            </c:if>
+
 
 
                                             <c:if test="${contract.status eq 'ACTIVE'}">
@@ -143,6 +149,31 @@
                                                     </button>
                                                 </form>
                                             </c:if>
+
+                                            <c:if test="${contract.status eq 'PENDING' or contract.status eq 'ACTIVE' or contract.status eq 'SUSPENDED'}">
+                                                <form method="post"
+                                                      action="${ctx}/agent/contrats/resilier"
+                                                      class="d-inline"
+                                                      onsubmit="return confirm('Voulez-vous résilier définitivement ce contrat ?');">
+
+                                                    <input type="hidden"
+                                                           name="id"
+                                                           value="${contract.id}">
+
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-outline-danger">
+                                                        Résilier
+                                                    </button>
+                                                </form>
+
+                                            </c:if>
+                                            <c:if test="${contract.status eq 'EXPIRED'}">
+                                                <a class="btn btn-sm btn-outline-primary"
+                                                   href="${ctx}/agent/contrats/renouveler?id=${contract.id}">
+                                                    Renouveler
+                                                </a>
+                                            </c:if>
+
                                         </td>
                                     </tr>
                                 </c:forEach>
