@@ -2,6 +2,8 @@ package fr.cytech.jeegroupj.service;
 
 import fr.cytech.jeegroupj.dao.PaymentDAO;
 import fr.cytech.jeegroupj.dto.PaymentDTO;
+import fr.cytech.jeegroupj.model.Payment;
+
 import java.util.Collections;
 import java.util.List;
 
@@ -22,7 +24,7 @@ public class PaymentService {
 
         return new PaymentDAO().getFromUserIdWithContracts(userId)
             .stream()
-            .map(claim -> PaymentDTO.fromPayment(claim, claim.getContract()))
+            .map(payment -> PaymentDTO.fromPayment(payment, payment.getContract()))
             .toList();
     }
 
@@ -39,5 +41,13 @@ public class PaymentService {
                 prevPayments.add(p);
             }
         }
+    }
+
+    public static PaymentDTO getNextPaymentForClient(Long userId) {
+        if (userId == null) return null;
+        Payment payment = new PaymentDAO().getNextPaymentForUser(userId);
+        System.out.println("Payment :" + payment);
+        if (payment == null) return null;
+        return PaymentDTO.fromPayment(payment, payment.getContract());
     }
 }

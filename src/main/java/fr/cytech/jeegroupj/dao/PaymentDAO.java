@@ -34,4 +34,19 @@ public class PaymentDAO extends GenericDAO<Payment> {
     public List<Payment> getFromUserIdWithContracts(Long userId) {
         return getFromUserId(userId, true);
     }
+
+    public Payment getNextPaymentForUser(Long userId) {
+        EntityManager entityManager = JpaUtil.getEntityManager();
+        try (entityManager) {
+            String jpql = "SELECT p FROM Payment p "
+                + "JOIN FETCH p.contract c "
+                + "WHERE c.user.id = :userId AND p.date IS NULL "
+                + "ORDER BY p.dueDate ASC LIMIT 1 ";
+
+            return entityManager
+                .createQuery(jpql, entityClass)
+                .setParameter("userId", userId)
+                .getSingleResultOrNull();
+        }
+    }
 }

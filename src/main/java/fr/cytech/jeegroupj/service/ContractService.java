@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Objects;
 
 import java.util.ArrayList;
-import fr.cytech.jeegroupj.model.enums.ContractStatus;
 import fr.cytech.jeegroupj.dao.UserDAO;
 import fr.cytech.jeegroupj.dao.InsuranceTypeDAO;
 import fr.cytech.jeegroupj.dao.CoverageDAO;
@@ -20,12 +19,9 @@ import fr.cytech.jeegroupj.model.Coverage;
 import fr.cytech.jeegroupj.model.enums.UserType;
 
 import java.math.BigDecimal;
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.time.ZoneId;
 
 public class ContractService {
@@ -46,6 +42,25 @@ public class ContractService {
             .filter(c -> status == null
                 || c.getStatus() == status)
             .map(ContractSummary::fromContract)
+            .toList();
+    }
+
+    public List<ContractSummary> getNActiveContractsByClientId(Long userId, int limit) {
+        Objects.requireNonNull(userId, "Identifiant requis");
+
+        return contractDAO.findActiveByUserId(userId, limit)
+            .stream()
+            .map(ContractSummary::fromContract)
+            .toList();
+    }
+
+    public List<Contract> getContractsByClientIdWithCoverages(
+        Long userId, ContractStatus status) {
+
+        return contractDAO.findByUserIdWithCoverages(userId)
+            .stream()
+            .filter(c -> status == null
+                || c.getStatus() == status)
             .toList();
     }
 
@@ -208,25 +223,25 @@ public class ContractService {
 
         CoverageDAO coverageDAO = new CoverageDAO();
 
-            for (String id : coverageIds) {
-                Coverage coverage =
-                    coverageDAO.findById(Long.parseLong(id));
+        for (String id : coverageIds) {
+            Coverage coverage =
+                coverageDAO.findById(Long.parseLong(id));
 
-                if (coverage == null) {
-                    throw new IllegalArgumentException(
-                        "Invalid coverage");
-                }
-                boolean allowed = type.getAvailableCoverages()
-                    .stream()
-                    .anyMatch(available ->
-                        available.getId().equals(coverage.getId()));
-
-                if (!allowed) {
-                    throw new IllegalArgumentException(
-                        "Coverage is not available for this insurance type");
-                }
-                contract.getCoverages().add(coverage);
+            if (coverage == null) {
+                throw new IllegalArgumentException(
+                    "Invalid coverage");
             }
+            boolean allowed = type.getAvailableCoverages()
+                .stream()
+                .anyMatch(available ->
+                    available.getId().equals(coverage.getId()));
+
+            if (!allowed) {
+                throw new IllegalArgumentException(
+                    "Coverage is not available for this insurance type");
+            }
+            contract.getCoverages().add(coverage);
+        }
 
         // Save the contract to MySQL.
         contractDAO.save(contract);
@@ -328,7 +343,6 @@ public class ContractService {
             throw new IllegalArgumentException(
                 "Invalid contract identifier");
         }
-
         return contractDAO.terminateContract(contractId);
     }
 
@@ -374,5 +388,13 @@ public class ContractService {
             LocalDate.now(ZoneId.of("Europe/Paris"));
 
         return contractDAO.activateContract(contractId, today);
+    }
+
+    public long countContractsFromClient(Long userId) {
+        return contractDAO.countByUserId(userId);
+    }
+
+    public long countActiveContractsFromClient(Long userId) {
+        return contractDAO.countByUserIdAndStatus(userId, ContractStatus.ACTIVE);
     }
 }

@@ -36,6 +36,18 @@ public class ClaimService {
             .toList();
     }
 
+    public static List<ClaimDTO> getOpenClaimsForClient(Long userId) {
+        if (userId == null)
+            return Collections.emptyList();
+
+        return new ClaimDAO().getFromUserIdWithContracts(userId)
+            .stream()
+            .filter(claim -> claim.getStatus() != ClaimStatus.REFUSED
+                && claim.getStatus() != ClaimStatus.COMPENSATED)
+            .map(claim -> ClaimDTO.fromClaim(claim, claim.getContract()))
+            .toList();
+    }
+
     public static Claim createClaim(Map<String, String> params, Long userId)
         throws FormException {
 
