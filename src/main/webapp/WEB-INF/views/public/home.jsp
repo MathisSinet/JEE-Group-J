@@ -1,4 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <% request.setAttribute("pageTitle", "Accueil"); %>
 <%@ include file="/WEB-INF/views/layout/public-header.jspf" %>
 
@@ -21,31 +22,13 @@
 <section class="container py-5">
     <h2 class="h3 fw-bold mb-4">Nos assurances</h2>
     <div class="row g-3">
+        <c:forEach items="${applicationScope.typesAssurance}" var="t">
         <div class="col-6 col-md">
-            <div class="type-tile" style="background-image: url('${pageContext.request.contextPath}/img/types/auto.png');">
-                <span>Automobile</span>
+            <div class="type-tile" style="<c:choose><c:when test="${not empty t.image}">background-image: url('${pageContext.request.contextPath}${t.image}');</c:when><c:otherwise>background-color: #1f3b4d;</c:otherwise></c:choose>">
+                <span><c:out value="${t.name}"/></span>
             </div>
         </div>
-        <div class="col-6 col-md">
-            <div class="type-tile" style="background-image: url('${pageContext.request.contextPath}/img/types/habitation.jpg');">
-                <span> Habitation </span>
-            </div>
-        </div>
-        <div class="col-6 col-md">
-            <div class="type-tile" style="background-image: url('${pageContext.request.contextPath}/img/types/sante.jpg');">
-                <span>Santé</span>
-            </div>
-        </div>
-        <div class="col-6 col-md">
-             <div class="type-tile" style="background-image: url('${pageContext.request.contextPath}/img/types/voyage.jpg');">
-                <span>Voyage</span>
-            </div>
-        </div>
-        <div class="col-6 col-md">
-            <div class="type-tile" style="background-image: url('${pageContext.request.contextPath}/img/types/pro.jpg');">
-                <span>Professionnelle</span>
-            </div>
-        </div>
+        </c:forEach>
     </div>
 </section>
 

@@ -2,10 +2,14 @@ package fr.cytech.jeegroupj.dao;
 
 import fr.cytech.jeegroupj.config.JpaUtil;
 import fr.cytech.jeegroupj.model.Contract;
+import fr.cytech.jeegroupj.model.Coverage;
 import fr.cytech.jeegroupj.model.enums.ContractStatus;
 import jakarta.persistence.EntityManager;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public class ContractDAO extends GenericDAO<Contract> {
     public ContractDAO() {
@@ -129,5 +133,59 @@ public class ContractDAO extends GenericDAO<Contract> {
                 .setParameter("userId", userId)
                 .getSingleResultOrNull();
         }
+    }
+
+    /**
+     * Returns all contracts with their coverages loaded (to display them without lazy loading errors).
+     */
+    public List<Contract> findAllWithCoverages() {
+        EntityManager em = JpaUtil.getEntityManager();
+        String jpql = "SELECT DISTINCT c FROM Contract c LEFT JOIN FETCH c.coverages ORDER BY c.contractNumber";
+        try (em) {
+            return em.createQuery(jpql, Contract.class).getResultList();
+        }
+    }
+
+    /**
+     * Returns a contract with its coverages and the coverages available for its insurance type.
+     * @return the contract or null if it doesn't exist
+     */
+    public Contract findByIdWithAvailableCoverages(Long contractId) {
+        EntityManager em = JpaUtil.getEntityManager();
+        try (em) {
+            Contract contract = em.find(Contract.class, contractId);
+            if (contract != null) {
+                contract.getCoverages().size();
+                contract.getInsuranceType().getAvailableCoverages().size();
+            }
+            return contract;
+        }
+    }
+
+    /**
+     * Replaces the coverages of a contract.
+     * Every coverage must be available for the insurance type of the contract.
+     * @throws IllegalArgumentException if the contract or a coverage doesn't exist, or a coverage isn't available
+     */
+    public void updateCoverages(Long contractId, Collection<Long> coverageIds) {
+        executeInTransaction(em -> {
+            Contract contract = em.find(Contract.class, contractId);
+            if (contract == null) throw new IllegalArgumentException("Contrat introuvable.");
+
+            Set<Long> allowed = contract.getInsuranceType().getAvailableCoverages().stream()
+                .map(Coverage::getId)
+                .collect(Collectors.toSet());
+            Set<Coverage> wanted = CoverageDAO.loadAll(em, coverageIds);
+            for (Coverage coverage : wanted) {
+                if (!allowed.contains(coverage.getId())) {
+                    throw new IllegalArgumentException(
+                        "La garantie « " + coverage.getName() + " » n'est pas proposée pour ce type d'assurance.");
+                }
+            }
+
+            contract.getCoverages().clear();
+            contract.getCoverages().addAll(wanted);
+            return null;
+        });
     }
 }

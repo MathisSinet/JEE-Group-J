@@ -2,20 +2,24 @@ package fr.cytech.jeegroupj.servlet.admin;
 
 import fr.cytech.jeegroupj.dao.ClaimDAO;
 import fr.cytech.jeegroupj.dao.ContractDAO;
+import fr.cytech.jeegroupj.dao.CoverageDAO;
 import fr.cytech.jeegroupj.dao.InsuranceTypeDAO;
 import fr.cytech.jeegroupj.dao.PaymentDAO;
 import fr.cytech.jeegroupj.dao.UserDAO;
+import fr.cytech.jeegroupj.model.Contract;
+import fr.cytech.jeegroupj.model.Coverage;
 import fr.cytech.jeegroupj.model.InsuranceType;
 import fr.cytech.jeegroupj.model.User;
 import fr.cytech.jeegroupj.model.enums.ContractStatus;
 import fr.cytech.jeegroupj.model.enums.PaymentStatus;
 import fr.cytech.jeegroupj.model.enums.UserType;
+import fr.cytech.jeegroupj.service.InsuranceTypeCatalog;
+import jakarta.persistence.PersistenceException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.persistence.PersistenceException;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -23,17 +27,23 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 @WebServlet(name = "adminServlet", urlPatterns = "/admin/*")
 public class AdminServlet extends HttpServlet {
     private final UserDAO users = new UserDAO();
     private final InsuranceTypeDAO insuranceTypes = new InsuranceTypeDAO();
+    private final CoverageDAO coverages = new CoverageDAO();
     private final ContractDAO contracts = new ContractDAO();
     private final ClaimDAO claims = new ClaimDAO();
     private final PaymentDAO payments = new PaymentDAO();
@@ -52,10 +62,8 @@ public class AdminServlet extends HttpServlet {
                 req.getRequestDispatcher("/WEB-INF/views/admin/utilisateurs.jsp").forward(req, resp);
             }
             case "/admin/types-assurance" -> showInsuranceTypes(req, resp);
-            case "/admin/contrats" -> {
-                req.setAttribute("contrats", contracts.findAll());
-                req.getRequestDispatcher("/WEB-INF/views/admin/contrats.jsp").forward(req, resp);
-            }
+            case "/admin/garanties" -> showCoverages(req, resp);
+            case "/admin/contrats" -> showContracts(req, resp);
             case "/admin/sinistres" -> {
                 req.setAttribute("sinistres", claims.findAllWithRelations());
                 req.getRequestDispatcher("/WEB-INF/views/admin/sinistres.jsp").forward(req, resp);
@@ -154,66 +162,45 @@ public class AdminServlet extends HttpServlet {
         return list;
     }
 
-
-
-
+    // ===================== Types d'assurance =====================
 
     private void showInsuranceTypes(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        req.setAttribute("typesAssurance", insuranceTypes.findAll());
+        List<InsuranceType> types = insuranceTypes.findAllWithCoverages();
+        Map<Long, List<Coverage>> coveragesByType = new HashMap<>();
+        for (InsuranceType t : types) coveragesByType.put(t.getId(), sortedCoverages(t.getAvailableCoverages()));
+        req.setAttribute("typesAssurance", types);
+        req.setAttribute("garantiesParType", coveragesByType);
+        req.setAttribute("garanties", sortedCoverages(coverages.findAll()));
+
+        Set<Long> checked = new HashSet<>();
         String id = req.getParameter("edit");
         if (id != null && !id.isBlank()) {
             try {
-                req.setAttribute("typeModifie", insuranceTypes.findById(Long.valueOf(id)));
+                InsuranceType type = insuranceTypes.findByIdWithCoverages(Long.valueOf(id));
+                if (type == null) {
+                    req.setAttribute("erreur", "Type d'assurance introuvable.");
+                } else {
+                    req.setAttribute("typeModifie", type);
+                    type.getAvailableCoverages().forEach(g -> checked.add(g.getId()));
+                }
             } catch (NumberFormatException ignored) {
                 req.setAttribute("erreur", "Identifiant de type invalide.");
             }
         }
+        req.setAttribute("garantiesCochees", checked);
         req.getRequestDispatcher("/WEB-INF/views/admin/types-assurance.jsp").forward(req, resp);
-    }
-
-    @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        req.setCharacterEncoding("UTF-8");
-        String path = adminPath(req);
-        try {
-            if ("/admin/utilisateurs".equals(path) && "delete".equals(req.getParameter("action"))) deleteUser(req);
-            else if ("/admin/utilisateurs".equals(path)) updateRole(req);
-            else if ("/admin/types-assurance".equals(path) && "delete".equals(req.getParameter("action"))) deleteInsuranceType(req);
-            else if ("/admin/types-assurance".equals(path)) saveInsuranceType(req);
-            else throw new IllegalArgumentException("Action inconnue.");
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            req.getSession().setAttribute("adminMessage", e.getMessage());
-        }
-        String destination = "/admin/" + ("/admin/utilisateurs".equals(path) ? "utilisateurs" : "types-assurance");
-        resp.sendRedirect(req.getContextPath() + destination);
-    }
-
-    private String adminPath(HttpServletRequest req) {
-        return req.getServletPath() + (req.getPathInfo() == null ? "" : req.getPathInfo());
     }
 
     private void deleteInsuranceType(HttpServletRequest req) {
         long id = Long.parseLong(req.getParameter("id"));
         InsuranceType type = insuranceTypes.findById(id);
         if (type == null) throw new IllegalArgumentException("Type d'assurance introuvable.");
-        boolean usedByContract = contracts.findAll().stream().anyMatch(c -> c.getInsuranceType().getId().equals(id));
-        if (usedByContract) throw new IllegalStateException("Ce type est utilisé par un contrat et ne peut pas être supprimé.");
-        insuranceTypes.delete(type);
-        req.getSession().setAttribute("adminMessage", "Type d'assurance supprimé.");
-    }
-
-    private void updateRole(HttpServletRequest req) {
-        long id = Long.parseLong(req.getParameter("userId"));
-        UserType type = UserType.valueOf(req.getParameter("userType"));
-        User user = users.findById(id);
-        if (user == null) throw new IllegalArgumentException("Utilisateur introuvable.");
-        Object currentId = req.getSession().getAttribute("userId");
-        if (currentId instanceof Long loggedInId && loggedInId == id && type != UserType.ADMIN) {
-            throw new IllegalStateException("Vous ne pouvez pas retirer votre propre rôle administrateur.");
+        if (!contracts.findByInsuranceType(id).isEmpty()) {
+            throw new IllegalStateException("Ce type est utilisé par un contrat et ne peut pas être supprimé.");
         }
-        user.setUserType(type);
-        users.update(user);
-        req.getSession().setAttribute("adminMessage", "Rôle mis à jour.");
+        insuranceTypes.delete(type);
+        InsuranceTypeCatalog.refresh(getServletContext());
+        req.getSession().setAttribute("adminMessage", "Type d'assurance supprimé.");
     }
 
     private void saveInsuranceType(HttpServletRequest req) {
@@ -230,20 +217,108 @@ public class AdminServlet extends HttpServlet {
         } catch (NumberFormatException | NullPointerException e) {
             throw new IllegalArgumentException("La prime de base doit être un montant positif valide.");
         }
+        Set<Long> coverageIds = parseIds(req.getParameterValues("coverageIds"));
+
         String id = req.getParameter("id");
-        if (id == null || id.isBlank()) {
-            insuranceTypes.save(new InsuranceType(name.trim(), description.trim(), amount));
+        Long typeId = (id == null || id.isBlank()) ? null : Long.valueOf(id);
+        if (insuranceTypes.nameExists(name.trim(), typeId)) {
+            throw new IllegalArgumentException("Un type d'assurance portant ce nom existe déjà.");
+        }
+
+        if (typeId == null) {
+            insuranceTypes.createWithCoverages(name.trim(), description.trim(), amount, coverageIds);
             req.getSession().setAttribute("adminMessage", "Type d'assurance créé.");
         } else {
-            InsuranceType type = insuranceTypes.findById(Long.valueOf(id));
-            if (type == null) throw new IllegalArgumentException("Type d'assurance introuvable.");
-            type.setName(name.trim());
-            type.setDescription(description.trim());
-            type.setBasePremium(amount);
-            insuranceTypes.update(type);
+            insuranceTypes.updateWithCoverages(typeId, name.trim(), description.trim(), amount, coverageIds);
             req.getSession().setAttribute("adminMessage", "Type d'assurance mis à jour.");
         }
+        InsuranceTypeCatalog.refresh(getServletContext());
     }
+
+    // ===================== Garanties =====================
+
+    private void showCoverages(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        req.setAttribute("garanties", sortedCoverages(coverages.findAll()));
+        req.setAttribute("compteurs", coverages.countContractsByCoverage());
+        String id = req.getParameter("edit");
+        if (id != null && !id.isBlank()) {
+            try {
+                Coverage coverage = coverages.findById(Long.valueOf(id));
+                if (coverage == null) req.setAttribute("erreur", "Garantie introuvable.");
+                else req.setAttribute("garantieModifiee", coverage);
+            } catch (NumberFormatException ignored) {
+                req.setAttribute("erreur", "Identifiant de garantie invalide.");
+            }
+        }
+        req.getRequestDispatcher("/WEB-INF/views/admin/garanties.jsp").forward(req, resp);
+    }
+
+    private void saveCoverage(HttpServletRequest req) {
+        String name = req.getParameter("name");
+        String description = req.getParameter("description");
+        if (name == null || name.isBlank() || name.length() > 50 || description == null || description.isBlank() || description.length() > 255) {
+            throw new IllegalArgumentException("Nom (50 caractères maximum) et description (255 caractères maximum) sont obligatoires.");
+        }
+        String id = req.getParameter("id");
+        Long coverageId = (id == null || id.isBlank()) ? null : Long.valueOf(id);
+        if (coverages.nameExists(name.trim(), coverageId)) {
+            throw new IllegalArgumentException("Une garantie portant ce nom existe déjà.");
+        }
+
+        if (coverageId == null) {
+            coverages.save(new Coverage(name.trim(), description.trim()));
+            req.getSession().setAttribute("adminMessage", "Garantie créée.");
+        } else {
+            Coverage coverage = coverages.findById(coverageId);
+            if (coverage == null) throw new IllegalArgumentException("Garantie introuvable.");
+            coverage.setName(name.trim());
+            coverage.setDescription(description.trim());
+            coverages.update(coverage);
+            req.getSession().setAttribute("adminMessage", "Garantie mise à jour.");
+        }
+    }
+
+    private void deleteCoverage(HttpServletRequest req) {
+        coverages.deleteAndDetach(Long.parseLong(req.getParameter("id")));
+        req.getSession().setAttribute("adminMessage", "Garantie supprimée.");
+    }
+
+    // ===================== Contrats =====================
+
+    private void showContracts(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        List<Contract> all = contracts.findAllWithCoverages();
+        Map<Long, List<Coverage>> coveragesByContract = new HashMap<>();
+        for (Contract c : all) coveragesByContract.put(c.getId(), sortedCoverages(c.getCoverages()));
+        req.setAttribute("contrats", all);
+        req.setAttribute("garantiesParContrat", coveragesByContract);
+
+        String id = req.getParameter("edit");
+        if (id != null && !id.isBlank()) {
+            try {
+                Contract contract = contracts.findByIdWithAvailableCoverages(Long.valueOf(id));
+                if (contract == null) {
+                    req.setAttribute("erreur", "Contrat introuvable.");
+                } else {
+                    Set<Long> checked = new HashSet<>();
+                    contract.getCoverages().forEach(g -> checked.add(g.getId()));
+                    req.setAttribute("contratModifie", contract);
+                    req.setAttribute("garantiesDisponibles", sortedCoverages(contract.getInsuranceType().getAvailableCoverages()));
+                    req.setAttribute("garantiesCochees", checked);
+                }
+            } catch (NumberFormatException ignored) {
+                req.setAttribute("erreur", "Identifiant de contrat invalide.");
+            }
+        }
+        req.getRequestDispatcher("/WEB-INF/views/admin/contrats.jsp").forward(req, resp);
+    }
+
+    private void updateContractCoverages(HttpServletRequest req) {
+        long id = Long.parseLong(req.getParameter("contractId"));
+        contracts.updateCoverages(id, parseIds(req.getParameterValues("coverageIds")));
+        req.getSession().setAttribute("adminMessage", "Garanties du contrat mises à jour.");
+    }
+
+    // ===================== Utilisateurs =====================
 
     private void deleteUser(HttpServletRequest req) {
         long id = Long.parseLong(req.getParameter("userId"));
@@ -267,5 +342,76 @@ public class AdminServlet extends HttpServlet {
             throw new IllegalStateException("Suppression impossible : cet utilisateur est référencé par d'autres données.");
         }
         req.getSession().setAttribute("adminMessage", "Utilisateur supprimé.");
+    }
+
+    private void updateRole(HttpServletRequest req) {
+        long id = Long.parseLong(req.getParameter("userId"));
+        UserType type = UserType.valueOf(req.getParameter("userType"));
+        User user = users.findById(id);
+        if (user == null) throw new IllegalArgumentException("Utilisateur introuvable.");
+        Object currentId = req.getSession().getAttribute("userId");
+        if (currentId instanceof Long loggedInId && loggedInId == id && type != UserType.ADMIN) {
+            throw new IllegalStateException("Vous ne pouvez pas retirer votre propre rôle administrateur.");
+        }
+        user.setUserType(type);
+        users.update(user);
+        req.getSession().setAttribute("adminMessage", "Rôle mis à jour.");
+    }
+
+    // ===================== POST =====================
+
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        req.setCharacterEncoding("UTF-8");
+        String path = adminPath(req);
+        boolean delete = "delete".equals(req.getParameter("action"));
+        String destination = path;
+        try {
+            switch (path) {
+                case "/admin/utilisateurs" -> { if (delete) deleteUser(req); else updateRole(req); }
+                case "/admin/types-assurance" -> { if (delete) deleteInsuranceType(req); else saveInsuranceType(req); }
+                case "/admin/garanties" -> { if (delete) deleteCoverage(req); else saveCoverage(req); }
+                case "/admin/contrats" -> updateContractCoverages(req);
+                default -> {
+                    destination = "/admin/dashboard";
+                    throw new IllegalArgumentException("Action inconnue.");
+                }
+            }
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            req.getSession().setAttribute("adminMessage", e.getMessage());
+            // En cas d'erreur sur l'association des garanties, on revient sur le contrat édité
+            String contractId = req.getParameter("contractId");
+            if ("/admin/contrats".equals(path) && contractId != null && contractId.matches("\\d+")) {
+                destination = path + "?edit=" + contractId;
+            }
+        }
+        resp.sendRedirect(req.getContextPath() + destination);
+    }
+
+    // ===================== Utilitaires =====================
+
+    private String adminPath(HttpServletRequest req) {
+        return req.getServletPath() + (req.getPathInfo() == null ? "" : req.getPathInfo());
+    }
+
+    /** Garanties triées par nom, pour un affichage stable. */
+    private static List<Coverage> sortedCoverages(Collection<Coverage> list) {
+        return list.stream()
+            .sorted(Comparator.comparing(Coverage::getName, String.CASE_INSENSITIVE_ORDER))
+            .toList();
+    }
+
+    /** Convertit les identifiants reçus d'un formulaire (cases à cocher) en ensemble de Long. */
+    private static Set<Long> parseIds(String[] values) {
+        Set<Long> ids = new LinkedHashSet<>();
+        if (values == null) return ids;
+        for (String value : values) {
+            try {
+                ids.add(Long.valueOf(value));
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("Identifiant de garantie invalide.");
+            }
+        }
+        return ids;
     }
 }

@@ -82,4 +82,6 @@ public class InsuranceType {
     }
 
     public void setBasePremium(BigDecimal basePremium) { this.basePremium = basePremium; }
+
+    public Set<Coverage> getAvailableCoverages() { return availableCoverages; }
 }
