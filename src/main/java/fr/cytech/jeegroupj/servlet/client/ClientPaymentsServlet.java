@@ -17,7 +17,7 @@ import java.util.List;
 @WebServlet(name = "clientPaymentsServlet", urlPatterns = "/client/payments")
 public class ClientPaymentsServlet extends HttpServlet {
     private static final String JSP = "/WEB-INF/views/client/payments.jsp";
-    private static final int MAX_ITEMS_PER_PAGE = 1;
+    private static final int MAX_ITEMS_PER_PAGE = 10;
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -37,8 +37,6 @@ public class ClientPaymentsServlet extends HttpServlet {
         req.setAttribute("currentPage", page);
         req.setAttribute("nbPages", pagination.getMaxPage());
         req.setAttribute("total", prevPayments.size());
-
-        System.out.println(pagination.getMaxPage());
 
         req.getRequestDispatcher(JSP).forward(req, resp);
     }
