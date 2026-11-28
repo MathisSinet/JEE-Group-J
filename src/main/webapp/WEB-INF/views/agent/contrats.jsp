@@ -131,6 +131,35 @@
                                             </c:if>
 
 
+                                            <c:if test="${contract.status eq 'PENDING'
+        or contract.status eq 'SUSPENDED'}">
+
+                                                <form method="post"
+                                                      action="${ctx}/agent/contrats/activer"
+                                                      class="d-inline"
+                                                      onsubmit="return confirm('Confirmer cette activation ?');">
+
+                                                    <input type="hidden"
+                                                           name="id"
+                                                           value="${contract.id}">
+
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-outline-success">
+
+                                                        <c:choose>
+                                                            <c:when test="${contract.status eq 'PENDING'}">
+                                                                Activer
+                                                            </c:when>
+                                                            <c:otherwise>
+                                                                Réactiver
+                                                            </c:otherwise>
+                                                        </c:choose>
+
+                                                    </button>
+                                                </form>
+                                            </c:if>
+
+
 
                                             <c:if test="${contract.status eq 'ACTIVE'}">
 

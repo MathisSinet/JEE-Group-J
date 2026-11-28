@@ -180,19 +180,39 @@ public class ContractDAO extends GenericDAO<Contract> {
             }
 
             // Retrieve the selected coverages.
+
+            if (coverageIds == null || coverageIds.isEmpty()) {
+                throw new IllegalArgumentException(
+                    "At least one coverage is required");
+            }
+
             Set<Coverage> selectedCoverages = new HashSet<>();
 
-            for (Long coverageId : coverageIds) {
-                Coverage coverage =
-                    em.find(Coverage.class, coverageId);
 
+            for (Long coverageId : coverageIds) {
+
+                Coverage coverage = em.find(Coverage.class, coverageId);
+
+                // Check that the coverage exists.
                 if (coverage == null) {
                     throw new IllegalArgumentException(
                         "Invalid coverage");
                 }
 
+                // Check that the coverage is allowed for this insurance type.
+                boolean allowed = type.getAvailableCoverages()
+                    .stream()
+                    .anyMatch(available ->
+                        available.getId().equals(coverageId));
+
+                if (!allowed) {
+                    throw new IllegalArgumentException(
+                        "Coverage is not available for this insurance type");
+                }
+
                 selectedCoverages.add(coverage);
             }
+
 
             // Update the contract fields.
             contract.setUser(client);
@@ -229,6 +249,42 @@ public class ContractDAO extends GenericDAO<Contract> {
                     "Only active contracts can be suspended");
             }
             contract.setStatus(ContractStatus.SUSPENDED);
+            return true;
+        });
+    }
+
+
+    /**
+     * Activates a pending or suspended contract.
+     */
+    public boolean activateContract(Long contractId, LocalDate today) {
+
+        return executeInTransaction(em -> {
+
+            Contract contract = em.find(Contract.class, contractId);
+
+            if (contract == null) {
+                return false;
+            }
+
+            ContractStatus status = contract.getStatus();
+
+            // Check the current contract status.
+            if (status != ContractStatus.PENDING
+                && status != ContractStatus.SUSPENDED) {
+                throw new IllegalStateException(
+                    "Contract cannot be activated");
+            }
+
+            // Check the contract validity period.
+            if (contract.getStartDate().isAfter(today)
+                || contract.getEndDate().isBefore(today)) {
+                throw new IllegalStateException(
+                    "Contract is outside its validity period");
+            }
+
+            contract.setStatus(ContractStatus.ACTIVE);
+
             return true;
         });
     }

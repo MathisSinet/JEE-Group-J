@@ -26,6 +26,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.ZoneId;
 
 public class ContractService {
 
@@ -181,7 +182,7 @@ public class ContractService {
         // Retrieve the client and insurance type.
         User client = new UserDAO().findById(clientId);
         InsuranceType type =
-            new InsuranceTypeDAO().findById(typeId);
+            new InsuranceTypeDAO().findByIdWithCoverages(typeId);
         if (client == null
             || client.getUserType() != UserType.CLIENT
             || type == null) {
@@ -199,9 +200,13 @@ public class ContractService {
             type
         );
 
-        // Add selected coverages.
-        if (coverageIds != null) {
-            CoverageDAO coverageDAO = new CoverageDAO();
+        // At least one coverage must be selected.
+        if (coverageIds == null || coverageIds.length == 0) {
+            throw new IllegalArgumentException(
+                "At least one coverage is required");
+        }
+
+        CoverageDAO coverageDAO = new CoverageDAO();
 
             for (String id : coverageIds) {
                 Coverage coverage =
@@ -211,9 +216,18 @@ public class ContractService {
                     throw new IllegalArgumentException(
                         "Invalid coverage");
                 }
+                boolean allowed = type.getAvailableCoverages()
+                    .stream()
+                    .anyMatch(available ->
+                        available.getId().equals(coverage.getId()));
+
+                if (!allowed) {
+                    throw new IllegalArgumentException(
+                        "Coverage is not available for this insurance type");
+                }
                 contract.getCoverages().add(coverage);
             }
-        }
+
         // Save the contract to MySQL.
         contractDAO.save(contract);
     }
@@ -346,5 +360,19 @@ public class ContractService {
         return contractDAO.expireOutdatedContracts(today);
     }
 
+    /**
+     * Activates or reactivates a contract.
+     */
+    public boolean activateContract(Long contractId) {
 
+        if (contractId == null || contractId <= 0) {
+            throw new IllegalArgumentException(
+                "Invalid contract identifier");
+        }
+
+        LocalDate today =
+            LocalDate.now(ZoneId.of("Europe/Paris"));
+
+        return contractDAO.activateContract(contractId, today);
+    }
 }
