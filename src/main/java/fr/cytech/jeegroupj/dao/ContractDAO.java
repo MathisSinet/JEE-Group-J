@@ -5,6 +5,15 @@ import fr.cytech.jeegroupj.model.Contract;
 import fr.cytech.jeegroupj.model.Coverage;
 import fr.cytech.jeegroupj.model.enums.ContractStatus;
 import jakarta.persistence.EntityManager;
+import fr.cytech.jeegroupj.model.User;
+import fr.cytech.jeegroupj.model.InsuranceType;
+import fr.cytech.jeegroupj.model.Coverage;
+import fr.cytech.jeegroupj.model.enums.UserType;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Set;
+import java.util.HashSet;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -148,6 +157,192 @@ public class ContractDAO extends GenericDAO<Contract> {
         }
     }
 
+    /**
+     * Finds a contract and loads its coverages for editing.
+     */
+    public Contract findByIdForEdit(Long contractId) {
+        EntityManager em = JpaUtil.getEntityManager();
+        try (em) {
+            Contract contract = em.find(Contract.class, contractId);
+            if (contract != null) {
+                contract.getCoverages().size();
+            }
+            return contract;
+        }
+    }
+
+
+    /**
+     * Updates an existing contract.
+     *
+     * @return true if the contract was updated,
+     *         false if it does not exist
+     */
+    public boolean updateDetails(
+        Long contractId,
+        Long clientId,
+        Long typeId,
+        LocalDate startDate,
+        LocalDate endDate,
+        BigDecimal premium,
+        Set<Long> coverageIds) {
+
+        return executeInTransaction(em -> {
+
+            // Find the existing contract.
+            Contract contract =
+                em.find(Contract.class, contractId);
+
+            if (contract == null) {
+                return false;
+            }
+
+            // Retrieve the selected client and insurance type.
+            User client = em.find(User.class, clientId);
+
+            InsuranceType type =
+                em.find(InsuranceType.class, typeId);
+
+            if (client == null
+                || client.getUserType() != UserType.CLIENT
+                || type == null) {
+                throw new IllegalArgumentException(
+                    "Invalid client or insurance type");
+            }
+
+            // Retrieve the selected coverages.
+
+            if (coverageIds == null || coverageIds.isEmpty()) {
+                throw new IllegalArgumentException(
+                    "At least one coverage is required");
+            }
+
+            Set<Coverage> selectedCoverages = new HashSet<>();
+
+
+            for (Long coverageId : coverageIds) {
+
+                Coverage coverage = em.find(Coverage.class, coverageId);
+
+                // Check that the coverage exists.
+                if (coverage == null) {
+                    throw new IllegalArgumentException(
+                        "Invalid coverage");
+                }
+
+                // Check that the coverage is allowed for this insurance type.
+                boolean allowed = type.getAvailableCoverages()
+                    .stream()
+                    .anyMatch(available ->
+                        available.getId().equals(coverageId));
+
+                if (!allowed) {
+                    throw new IllegalArgumentException(
+                        "Coverage is not available for this insurance type");
+                }
+
+                selectedCoverages.add(coverage);
+            }
+
+
+            // Update the contract fields.
+            contract.setUser(client);
+            contract.setInsuranceType(type);
+            contract.setStartDate(startDate);
+            contract.setEndDate(endDate);
+            contract.setPremium(premium);
+
+            // Replace the selected coverages.
+            contract.getCoverages().clear();
+            contract.getCoverages().addAll(selectedCoverages);
+
+            return true;
+        });
+    }
+
+
+    /**
+     * Suspends an active contract.
+     *
+     * @return false if the contract does not exist
+     */
+    public boolean suspendContract(Long contractId) {
+
+        return executeInTransaction(em -> {
+            Contract contract =
+                em.find(Contract.class, contractId);
+
+            if (contract == null) {
+                return false;
+            }
+            if (contract.getStatus() != ContractStatus.ACTIVE) {
+                throw new IllegalStateException(
+                    "Only active contracts can be suspended");
+            }
+            contract.setStatus(ContractStatus.SUSPENDED);
+            return true;
+        });
+    }
+
+
+    /**
+     * Activates a pending or suspended contract.
+     */
+    public boolean activateContract(Long contractId, LocalDate today) {
+
+        return executeInTransaction(em -> {
+
+            Contract contract = em.find(Contract.class, contractId);
+
+            if (contract == null) {
+                return false;
+            }
+
+            ContractStatus status = contract.getStatus();
+
+            // Check the current contract status.
+            if (status != ContractStatus.PENDING
+                && status != ContractStatus.SUSPENDED) {
+                throw new IllegalStateException(
+                    "Contract cannot be activated");
+            }
+
+            // Check the contract validity period.
+            if (contract.getStartDate().isAfter(today)
+                || contract.getEndDate().isBefore(today)) {
+                throw new IllegalStateException(
+                    "Contract is outside its validity period");
+            }
+
+            contract.setStatus(ContractStatus.ACTIVE);
+
+            return true;
+        });
+    }
+
+
+    /**
+     * Terminates a contract.
+     *
+     * @return false if the contract does not exist
+     */
+    public boolean terminateContract(Long contractId) {
+        return executeInTransaction(em -> {
+            Contract contract =
+                em.find(Contract.class, contractId);
+            if (contract == null) {
+                return false;
+            }
+            ContractStatus status = contract.getStatus();
+            if (status != ContractStatus.PENDING && status != ContractStatus.ACTIVE && status != ContractStatus.SUSPENDED) {
+                throw new IllegalStateException("Contract cannot be terminated");
+            }
+            contract.setStatus(ContractStatus.TERMINATED);
+            return true;
+        });
+    }
+
+
     public Contract findByIdAndUserId(Long contractId, Long userId) {
         EntityManager em = JpaUtil.getEntityManager();
         String jpql = "SELECT c FROM Contract c "
@@ -160,6 +355,39 @@ public class ContractDAO extends GenericDAO<Contract> {
                 .setParameter("userId", userId)
                 .getSingleResultOrNull();
         }
+    }
+
+
+    /**
+     * Renews an expired contract by extending its end date.
+     */
+    public boolean renewContract(Long contractId, LocalDate newEndDate) {
+        return executeInTransaction(em -> {
+            Contract contract = em.find(Contract.class, contractId);
+            if (contract == null) {
+                return false;
+            }
+            // Prevent modifications to terminated contracts.
+            if (contract.getStatus() == ContractStatus.TERMINATED) {
+                throw new IllegalStateException(
+                    "Terminated contracts cannot be modified");
+            }
+
+            if (contract.getStatus() != ContractStatus.EXPIRED) {
+                throw new IllegalStateException(
+                    "Only expired contracts can be renewed");
+            }
+            if (newEndDate == null
+                || !newEndDate.isAfter(LocalDate.now())
+                || !newEndDate.isAfter(contract.getEndDate())) {
+                throw new IllegalArgumentException(
+                    "Invalid renewal end date");
+            }
+            contract.setEndDate(newEndDate);
+            contract.setStatus(ContractStatus.ACTIVE);
+
+            return true;
+        });
     }
 
     public long countByUserId(Long userId) {
@@ -238,4 +466,34 @@ public class ContractDAO extends GenericDAO<Contract> {
             return null;
         });
     }
+
+    /**
+     * Expires contracts whose end date has passed.
+     *
+     * @return the number of updated contracts
+     */
+    public int expireOutdatedContracts(LocalDate today) {
+
+        return executeInTransaction(em -> {
+
+            String jpql = """
+            UPDATE Contract c
+            SET c.status = :expired
+            WHERE c.endDate < :today
+            AND c.status IN (:pending, :active, :suspended)
+            """;
+
+            return em.createQuery(jpql)
+                .setParameter("expired", ContractStatus.EXPIRED)
+                .setParameter("today", today)
+                .setParameter("pending", ContractStatus.PENDING)
+                .setParameter("active", ContractStatus.ACTIVE)
+                .setParameter("suspended", ContractStatus.SUSPENDED)
+                .executeUpdate();
+        });
+    }
+
+
 }
+
+

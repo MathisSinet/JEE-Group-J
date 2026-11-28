@@ -75,6 +75,8 @@ public class InsuranceType {
         return description;
     }
 
+    public Set<Coverage> getAvailableCoverages() { return availableCoverages; }
+
     public void setDescription(String description) { this.description = description; }
 
     public BigDecimal getBasePremium() {
