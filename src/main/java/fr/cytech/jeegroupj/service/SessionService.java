@@ -40,12 +40,14 @@ public class SessionService {
     /**
      * Creates a session
      * @param request request
-     * @param userId user id
+     * @param user user
      */
-    public static void create(HttpServletRequest request, Long userId) {
+    public static void create(HttpServletRequest request, User user) {
         HttpSession session = request.getSession(true);
         request.changeSessionId();
-        session.setAttribute("userId", userId);
+        session.setAttribute("userId", user.getId());
+        session.setAttribute("userFirstName", user.getFirstname());
+        session.setAttribute("userLastName", user.getLastname());
     }
 
     /**

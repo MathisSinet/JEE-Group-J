@@ -2,6 +2,10 @@ package fr.cytech.jeegroupj.service;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.math.BigDecimal;
+import java.nio.file.LinkOption;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -56,6 +60,103 @@ public class FormService {
 
         return param;
     }
+
+    public static long parseInteger(Map<String, String> params, String paramName, long min, long max)
+        throws FormException {
+        String paramStr = parseParam(params, paramName);
+        long num;
+
+        try {
+            num = Long.parseLong(paramStr);
+        }
+        catch (NumberFormatException e) {
+            throw new FormException(paramName, "Valeur saisie invalide");
+        }
+
+        if (num < min) {
+            throw new FormException(paramName, "Veuillez entrer une valeur supérieure à " + min);
+        }
+        if (num > max) {
+            throw new FormException(paramName, "Veuillez entrer une valeur inférieure à " + max);
+        }
+
+        return num;
+    }
+
+    public static long parseInteger(Map<String, String> params, String paramName, long min)
+        throws FormException {
+        return parseInteger(params, paramName, min, Long.MAX_VALUE);
+    }
+
+    public static long parseInteger(Map<String, String> params, String paramName)
+        throws FormException {
+        return parseInteger(params, paramName, Long.MIN_VALUE, Long.MAX_VALUE);
+    }
+
+    public static BigDecimal parseBigDecimal(Map<String, String> params, String paramName, BigDecimal min, BigDecimal max)
+        throws FormException {
+        String paramStr = parseParam(params, paramName);
+        BigDecimal num;
+
+        try {
+            num = new BigDecimal(paramStr);
+        }
+        catch (NumberFormatException e) {
+            throw new FormException(paramName, "Valeur saisie invalide");
+        }
+
+        if (num.compareTo(min) < 0) {
+            throw new FormException(paramName, "Veuillez entrer une valeur supérieure à " + min);
+        }
+        if (num.compareTo(max) > 0) {
+            throw new FormException(paramName, "Veuillez entrer une valeur inférieure à " + max);
+        }
+
+        return num;
+    }
+
+    public static BigDecimal parseBigDecimal(Map<String, String> params, String paramName, BigDecimal min)
+        throws FormException {
+        return parseBigDecimal(params, paramName, min, BigDecimal.valueOf(1e308));
+    }
+
+    public static BigDecimal parseBigDecimal(Map<String, String> params, String paramName)
+        throws FormException {
+        return parseBigDecimal(params, paramName, BigDecimal.valueOf(-1e308), BigDecimal.valueOf(1e308));
+    }
+
+    public static LocalDate parseDate(Map<String, String> params, String paramName, LocalDate min, LocalDate max)
+        throws FormException {
+        String paramStr = parseParam(params, paramName);
+        LocalDate date;
+
+        try {
+            date = LocalDate.parse(paramStr);
+        }
+        catch (DateTimeParseException e) {
+            throw new FormException(paramName, "Date invalide");
+        }
+
+        if (date.isBefore(min)) {
+            throw new FormException(paramName, "Date trop ancienne");
+        }
+        if (date.isAfter(max)) {
+            throw new FormException(paramName, "Date trop récente");
+        }
+
+        return date;
+    }
+
+    public static LocalDate parseDate(Map<String, String> params, String paramName, LocalDate min)
+        throws FormException {
+        return parseDate(params, paramName, min, LocalDate.MAX);
+    }
+
+    public static LocalDate parseDate(Map<String, String> params, String paramName)
+        throws FormException {
+        return parseDate(params, paramName, LocalDate.MIN, LocalDate.MAX);
+    }
+
 
     /**
      * Checks if the given string matches the given regex pattern

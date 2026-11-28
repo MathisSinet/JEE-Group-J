@@ -117,4 +117,17 @@ public class ContractDAO extends GenericDAO<Contract> {
         }
     }
 
+    public Contract findByIdAndUserId(Long contractId, Long userId) {
+        EntityManager em = JpaUtil.getEntityManager();
+        String jpql = "SELECT c FROM Contract c "
+            + "WHERE c.id = :contractId "
+            + "AND c.user.id = :userId";
+        try (em) {
+            return em
+                .createQuery(jpql, Contract.class)
+                .setParameter("contractId", contractId)
+                .setParameter("userId", userId)
+                .getSingleResultOrNull();
+        }
+    }
 }
