@@ -26,6 +26,39 @@ public class ContractDAO extends GenericDAO<Contract> {
         super(Contract.class);
     }
 
+    public List<Contract> findAllWithRelations() {
+        EntityManager em = JpaUtil.getEntityManager();
+        try (em) {
+            return em.createQuery("SELECT c FROM Contract c JOIN FETCH c.user JOIN FETCH c.insuranceType ORDER BY c.id DESC", Contract.class)
+                .getResultList();
+        }
+    }
+
+    public Long nextContractNumber() {
+        EntityManager em = JpaUtil.getEntityManager();
+        try (em) {
+            Long max = em.createQuery("SELECT MAX(c.contractNumber) FROM Contract c", Long.class).getSingleResult();
+            return max == null ? 1L : max + 1L;
+        }
+    }
+
+    public Contract findByIdWithCoverages(Long contractId) {
+        return findByIdForEdit(contractId);
+    }
+
+    public void associateCoverage(Long contractId, Long coverageId) {
+        executeInTransaction(em -> {
+            Contract contract = em.find(Contract.class, contractId);
+            Coverage coverage = em.find(Coverage.class, coverageId);
+            if (contract == null || coverage == null) throw new IllegalArgumentException("Contrat ou garantie introuvable");
+            boolean allowed = contract.getInsuranceType().getAvailableCoverages().stream()
+                .anyMatch(item -> item.getId().equals(coverageId));
+            if (!allowed) throw new IllegalArgumentException("Cette garantie n'est pas disponible pour le type d'assurance.");
+            contract.getCoverages().add(coverage);
+            return null;
+        });
+    }
+
     /**
      * Returns true if a contract with the given contract number exists
      * @param num number

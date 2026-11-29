@@ -151,18 +151,4 @@ public class Contract {
     public List<Claim> getClaims() { return claims; }
 
     public List<Payment> getPayments() { return payments; }
-
-
-    public void setStartDate(LocalDate startDate) { this.startDate = startDate; }
-
-    public void setEndDate(LocalDate endDate) { this.endDate = endDate;  }
-
-    public void setPremium(BigDecimal premium) { this.premium = premium; }
-
-    public void setUser(User user) { this.user = user; }
-
-    public void setInsuranceType(InsuranceType insuranceType) { this.insuranceType = insuranceType; }
-
-    public void setStatus(ContractStatus status) {  this.status = status;  }
-
 }
