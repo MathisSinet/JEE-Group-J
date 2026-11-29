@@ -19,16 +19,8 @@ public class AdminAccessFilter implements Filter {
             throws IOException, ServletException {
         HttpServletRequest req = (HttpServletRequest) request;
         HttpServletResponse resp = (HttpServletResponse) response;
-        if (SessionService.getUserId(req) == null) {
-            resp.sendRedirect(req.getContextPath() + "/login");
-            return;
-        }
         User user = SessionService.getUser(req);
-        if (user == null) {
-            resp.sendRedirect(req.getContextPath() + "/login");
-            return;
-        }
-        if (user.getUserType() != UserType.ADMIN) {
+        if (user == null || user.getUserType() != UserType.ADMIN) {
             resp.sendRedirect(req.getContextPath() + "/login");
             return;
         }
