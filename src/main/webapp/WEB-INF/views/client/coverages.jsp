@@ -1,11 +1,12 @@
 <%--
-  client/garanties.jsp  -  Servlet : ClientGarantiesServlet  (GET /client/garanties)
+  client/coverages.jsp  -  Servlet : ClientGarantiesServlet  (GET /client/coverages)
 
   Attributs de requête :
-    contrats : List<Contrat>  contrats du client AVEC leurs garanties déjà chargées
+    contracts : List<Contract>  contrats du client AVEC leurs garanties déjà chargées
                (attention au chargement paresseux Hibernate : JOIN FETCH ou Hibernate.initialize côté DAO)
                champs : id, numero, typeAssurance.nom, statut, garanties (nom, description)
 --%>
+<%--@elvariable id="contracts" type="java.util.List<fr.cytech.jeegroupj.model.Contract>" --%>
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
@@ -25,22 +26,22 @@
     <%@ include file="/WEB-INF/views/layout/flash.jspf" %>
 
     <c:choose>
-        <c:when test="${empty contrats}">
+        <c:when test="${empty contracts}">
             <section class="ag-card"><p class="ag-empty">Vous n'avez pas encore de contrat.</p></section>
         </c:when>
         <c:otherwise>
-            <c:forEach items="${contrats}" var="c">
+            <c:forEach items="${contracts}" var="c">
                 <section class="ag-card">
                     <div class="ag-card__head">
-                        <h2><c:out value="${c.typeAssurance.nom}"/> · <c:out value="${c.numero}"/></h2>
-                        <t:statusBadge value="${c.statut}"/>
+                        <h2><c:out value="${c.insuranceType.name}"/> · <c:out value="${c.contractNumber}"/></h2>
+                        <t:statusBadge value="${c.status}"/>
                     </div>
                     <c:choose>
-                        <c:when test="${empty c.garanties}"><p class="ag-empty" style="padding:8px 0;text-align:left">Aucune garantie associée.</p></c:when>
+                        <c:when test="${empty c.coverages}"><p class="ag-empty" style="padding:8px 0;text-align:left">Aucune garantie associée.</p></c:when>
                         <c:otherwise>
                             <ul class="ag-list">
-                                <c:forEach items="${c.garanties}" var="g">
-                                    <li><strong><c:out value="${g.nom}"/></strong><span class="ag-muted"><c:out value="${g.description}"/></span></li>
+                                <c:forEach items="${c.coverages}" var="g">
+                                    <li><strong><c:out value="${g.name}"/></strong> <span class="ag-muted"><c:out value="${g.description}"/></span></li>
                                 </c:forEach>
                             </ul>
                         </c:otherwise>

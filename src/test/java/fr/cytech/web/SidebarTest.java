@@ -37,14 +37,26 @@ class SidebarTest {
         assertTrue(markup.contains("aria-label=\"Navigation " + role + "\""),
                 fileName + " should identify the " + role + " navigation");
         for (String item : items) {
-            assertTrue(markup.contains("href=\"${ctx}/" + role + "/" + item + "\""),
-                    fileName + " should link to /" + role + "/" + item);
+            String route = item;
+            if (role.equals("client")) {
+                if (item.equals("paiements")) {
+                    route = "payments";
+                } else if (item.equals("sinistres")) {
+                    route = "claims";
+                } else if (item.equals("garanties")) {
+                    route = "coverages";
+                } else if (item.equals("profil")) {
+                    route = "profile";
+                }
+            }
+            assertTrue(markup.contains("href=\"${ctx}/" + role + "/" + route + "\""),
+                fileName + " should link to /" + role + "/" + route);
             assertTrue(markup.contains("${activeMenu eq '" + item + "' ? 'is-active' : ''}"),
                     fileName + " should mark " + item + " active when selected");
             assertTrue(markup.contains("${activeMenu eq '" + item + "' ? 'aria-current=\"page\"' : ''}"),
                     fileName + " should expose the current " + item + " page accessibly");
         }
-        assertTrue(markup.contains("<c:out value=\"${sessionScope.utilisateur.prenom} ${sessionScope.utilisateur.nom}\"/>"),
-                fileName + " should escape the signed-in user's name");
+        assertTrue(markup.contains("<c:out value=\"${sessionScope.userFirstName} ${sessionScope.userLastName}\"/>"),
+            fileName + " should escape the signed-in user's name");
     }
 }

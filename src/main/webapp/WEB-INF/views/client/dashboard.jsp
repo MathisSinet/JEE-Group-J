@@ -2,15 +2,21 @@
   client/dashboard.jsp  -  Servlet : ClientDashboardServlet  (GET /client/dashboard)
 
   Attributs de requête :
-    nbContrats          : int       nombre total de contrats du client
-    nbContratsActifs    : int       nombre de contrats au statut ACTIF
-    prochainePaiement   : Paiement  prochaine échéance (nullable) - champs : montant, date, contrat.typeAssurance.nom
-    nbSinistresEnCours  : int       sinistres non clôturés
-    sinistreEnCours     : Sinistre  sinistre à suivre (nullable) - champs : id, numero, typeSinistre, statut,
+    nbContracts          : int       nombre total de contrats du client
+    nbActiveContracts    : int       nombre de contrats au statut ACTIF
+    nextPayment          : Paiement  prochaine échéance (nullable) - champs : montant, date, contrat.typeAssurance.nom
+    nbClaims             : int       sinistres non clôturés
+    claim                : Claim  sinistre à suivre (nullable) - champs : id, numero, typeSinistre, statut,
                                     dateDeclaration, contrat.numero
-    contrats            : List<Contrat>  les contrats à afficher (5 premiers) - champs : id, numero, typeAssurance.nom,
+    contracts            : List<ContractSummary>  les contrats à afficher (5 premiers) - champs : id, numero, typeAssurance.nom,
                                     dateDebut, dateFin, prime, statut
 --%>
+<%--@elvariable id="nbContracts" type="int" --%>
+<%--@elvariable id="nbActiveContracts" type="int" --%>
+<%--@elvariable id="nextPayment" type="fr.cytech.jeegroupj.dto.PaymentDTO" --%>
+<%--@elvariable id="nbClaims" type="int" --%>
+<%--@elvariable id="claim" type="fr.cytech.jeegroupj.dto.ClaimDTO" --%>
+<%--@elvariable id="contracts" type="java.util.List<fr.cytech.jeegroupj.dto.ContractSummary>" --%>
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
@@ -22,7 +28,7 @@
 <main class="ag-main">
     <header class="ag-page-header">
         <div>
-            <h1>Bonjour <c:out value="${sessionScope.utilisateur.firstname}"/></h1>
+            <h1>Bonjour <c:out value="${sessionScope.userFirstName}"/></h1>
             <p>Voici l'état de vos contrats, paiements et sinistres.</p>
         </div>
         <a class="ag-btn ag-btn--primary" href="${ctx}/client/claim-form">Déclarer un sinistre</a>
@@ -33,15 +39,15 @@
     <section class="ag-kpis" aria-label="Indicateurs">
         <div class="ag-kpi">
             <div class="ag-kpi__label">Contrats actifs</div>
-            <div class="ag-kpi__value"><c:out value="${nbContratsActifs}"/></div>
-            <div class="ag-kpi__hint">sur <c:out value="${nbContrats}"/> contrats</div>
+            <div class="ag-kpi__value"><c:out value="${nbActiveContracts}"/></div>
+            <div class="ag-kpi__hint">sur <c:out value="${nbContracts}"/> contrats</div>
         </div>
         <div class="ag-kpi">
             <div class="ag-kpi__label">Prochaine échéance</div>
             <c:choose>
-                <c:when test="${not empty prochainePaiement}">
-                    <div class="ag-kpi__value"><t:money value="${prochainePaiement.montant}"/></div>
-                    <div class="ag-kpi__hint">le <t:fmtDate value="${prochainePaiement.date}"/> · <c:out value="${prochainePaiement.contrat.typeAssurance.nom}"/></div>
+                <c:when test="${not empty nextPayment}">
+                    <div class="ag-kpi__value"><t:money value="${nextPayment.amount}"/></div>
+                    <div class="ag-kpi__hint">le <t:fmtDate value="${nextPayment.dueDate}"/> · <c:out value="${nextPayment.contract.insuranceType}"/></div>
                 </c:when>
                 <c:otherwise>
                     <div class="ag-kpi__value">—</div>
@@ -51,10 +57,10 @@
         </div>
         <div class="ag-kpi">
             <div class="ag-kpi__label">Sinistres en cours</div>
-            <div class="ag-kpi__value"><c:out value="${nbSinistresEnCours}"/></div>
+            <div class="ag-kpi__value"><c:out value="${nbClaims}"/></div>
             <div class="ag-kpi__hint">
                 <c:choose>
-                    <c:when test="${not empty sinistreEnCours}"><c:out value="${sinistreEnCours.numero}"/> · <c:out value="${sinistreEnCours.statut}"/></c:when>
+                    <c:when test="${not empty claim}"><c:out value="${claim.id}"/> · <c:out value="${claim.status}"/></c:when>
                     <c:otherwise>Aucun sinistre en cours</c:otherwise>
                 </c:choose>
             </div>
@@ -70,7 +76,7 @@
                     <a class="ag-link" href="${ctx}/client/contrats">Voir tous mes contrats</a>
                 </div>
                 <c:choose>
-                    <c:when test="${empty contrats}">
+                    <c:when test="${empty contracts}">
                         <p class="ag-empty">Vous n'avez pas encore de contrat.</p>
                     </c:when>
                     <c:otherwise>
@@ -80,13 +86,13 @@
                                 <tr><th>N° contrat</th><th>Type</th><th>Période</th><th>Prime</th><th>Statut</th><th><span class="ag-sr-only">Action</span></th></tr>
                                 </thead>
                                 <tbody>
-                                <c:forEach items="${contrats}" var="c">
+                                <c:forEach items="${contracts}" var="c">
                                     <tr>
-                                        <td class="ag-strong"><c:out value="${c.numero}"/></td>
-                                        <td><c:out value="${c.typeAssurance.nom}"/></td>
-                                        <td><t:fmtDate value="${c.dateDebut}"/> – <t:fmtDate value="${c.dateFin}"/></td>
-                                        <td><t:money value="${c.prime}"/></td>
-                                        <td><t:statusBadge value="${c.statut}"/></td>
+                                        <td class="ag-strong"><c:out value="${c.contractNumber}"/></td>
+                                        <td><c:out value="${c.insuranceType}"/></td>
+                                        <td><t:fmtDate value="${c.startDate}"/> – <t:fmtDate value="${c.endDate}"/></td>
+                                        <td><t:money value="${c.premium}"/></td>
+                                        <td><t:statusBadge value="${c.status}"/></td>
                                         <td><a class="ag-link" href="${ctx}/client/contrats/detail?id=${c.id}">Voir</a></td>
                                     </tr>
                                 </c:forEach>
@@ -97,17 +103,17 @@
                 </c:choose>
             </section>
 
-            <c:if test="${not empty sinistreEnCours}">
+            <c:if test="${not empty claim}">
                 <section class="ag-card">
                     <div class="ag-card__head">
-                        <h2>Suivi du sinistre <c:out value="${sinistreEnCours.numero}"/></h2>
+                        <h2>Suivi du sinistre <c:out value="${claim.id}"/></h2>
                         <span class="ag-muted" style="font-size:14px">
-              <c:out value="${sinistreEnCours.typeSinistre}"/> · contrat <c:out value="${sinistreEnCours.contrat.numero}"/>
-              · déclaré le <t:fmtDate value="${sinistreEnCours.dateDeclaration}"/>
+              <c:out value="${claim.claimType}"/> · contrat <c:out value="${claim.contract.contractNumber}"/>
+              · survenu le <t:fmtDate value="${claim.date}"/>
             </span>
                     </div>
-                    <t:sinistreStepper statut="${sinistreEnCours.statut}" dateDeclaration="${sinistreEnCours.dateDeclaration}"/>
-                    <p style="margin:12px 0 0"><a class="ag-link" href="${ctx}/client/claims/detail?id=${sinistreEnCours.id}">Voir le détail du sinistre</a></p>
+                    <t:sinistreStepper statut="${claim.status}" dateDeclaration="${claim.date}"/>
+                    <p style="margin:12px 0 0"><a class="ag-link" href="${ctx}/client/claims/detail?id=${claim.id}">Voir le détail du sinistre</a></p>
                 </section>
             </c:if>
 

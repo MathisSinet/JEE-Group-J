@@ -10,6 +10,7 @@
     <a class="ag-nav-link ${activeMenu eq 'dashboard' ? 'is-active' : ''}" href="${ctx}/admin/dashboard" ${activeMenu eq 'dashboard' ? 'aria-current="page"' : ''}>Tableau de bord</a>
     <a class="ag-nav-link ${activeMenu eq 'utilisateurs' ? 'is-active' : ''}" href="${ctx}/admin/utilisateurs" ${activeMenu eq 'utilisateurs' ? 'aria-current="page"' : ''}>Utilisateurs</a>
     <a class="ag-nav-link ${activeMenu eq 'types-assurance' ? 'is-active' : ''}" href="${ctx}/admin/types-assurance" ${activeMenu eq 'types-assurance' ? 'aria-current="page"' : ''}>Types d'assurance</a>
+    <a class="ag-nav-link ${activeMenu eq 'garanties' ? 'is-active' : ''}" href="${ctx}/admin/garanties" ${activeMenu eq 'garanties' ? 'aria-current="page"' : ''}>Garanties</a>
     <a class="ag-nav-link ${activeMenu eq 'contrats' ? 'is-active' : ''}" href="${ctx}/admin/contrats" ${activeMenu eq 'contrats' ? 'aria-current="page"' : ''}>Contrats</a>
     <a class="ag-nav-link ${activeMenu eq 'sinistres' ? 'is-active' : ''}" href="${ctx}/admin/sinistres" ${activeMenu eq 'sinistres' ? 'aria-current="page"' : ''}>Sinistres</a>
 

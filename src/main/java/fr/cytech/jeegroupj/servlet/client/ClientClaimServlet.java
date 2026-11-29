@@ -18,7 +18,6 @@ public class ClientClaimServlet extends HttpServlet {
 
     private void setRequestAttributes(HttpServletRequest req, long userId) {
         List<ClaimDTO> claims = ClaimService.getByUserIdWithContracts(userId);
-        System.out.println(claims.size());
         req.setAttribute("claims", claims);
     }
 

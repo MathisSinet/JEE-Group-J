@@ -41,7 +41,7 @@
                             <th>Contrat</th>
                             <th>Montant estimé</th>
                             <th>Statut</th>
-                            <%--th><span class="ag-sr-only">Action</span></th--%>
+                            <th><span class="ag-sr-only">Action</span></th>
                         </tr>
                         </thead>
                         <tbody>
@@ -53,7 +53,7 @@
                                 <td><c:out value="${s.contract.contractNumber}"/></td>
                                 <td><t:money value="${s.estimatedDeductible}"/></td>
                                 <td><t:statusBadge value="${s.status}"/></td>
-                                <%--td><a class="ag-link" href="${ctx}/client/claims/detail?id=${s.id}">Suivre</a></td--%>
+                                <td><a class="ag-link" href="${ctx}/client/claims/detail?id=${s.id}">Détails</a></td>
                             </tr>
                         </c:forEach>
                         </tbody>

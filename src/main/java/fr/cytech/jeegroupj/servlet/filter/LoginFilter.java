@@ -11,7 +11,9 @@ import java.io.IOException;
 
 @WebFilter(urlPatterns = {
     "/logout",
-    "/client/*"
+    "/client/*",
+    "/agent/*",
+    "/admin/*"
 })
 public class LoginFilter implements Filter {
     @Override
