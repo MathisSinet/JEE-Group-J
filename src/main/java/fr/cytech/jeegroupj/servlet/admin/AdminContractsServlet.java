@@ -3,6 +3,8 @@ package fr.cytech.jeegroupj.servlet.admin;
 import fr.cytech.jeegroupj.dao.ContractDAO;
 import fr.cytech.jeegroupj.model.Contract;
 import fr.cytech.jeegroupj.model.Coverage;
+import fr.cytech.jeegroupj.service.ContractService;
+import fr.cytech.jeegroupj.service.CoverageService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -28,23 +30,25 @@ public class AdminContractsServlet extends HttpServlet {
         req.setAttribute("adminMessage", req.getSession().getAttribute("adminMessage"));
         req.getSession().removeAttribute("adminMessage");
 
-        List<Contract> all = contracts.findAllWithCoverages();
+        ContractService contractService = new ContractService();
+
+        List<Contract> all = contractService.allContractsWithCoverages();
         Map<Long, List<Coverage>> coveragesByContract = new HashMap<>();
-        for (Contract c : all) coveragesByContract.put(c.getId(), sortedCoverages(c.getCoverages()));
+        for (Contract c : all) coveragesByContract.put(c.getId(), CoverageService.toSorted(c.getCoverages()));
         req.setAttribute("contrats", all);
         req.setAttribute("garantiesParContrat", coveragesByContract);
 
         String id = req.getParameter("edit");
         if (id != null && !id.isBlank()) {
             try {
-                Contract contract = contracts.findByIdWithAvailableCoverages(Long.valueOf(id));
+                Contract contract = contractService.getByIdWithCoverages(Long.valueOf(id));
                 if (contract == null) {
                     req.setAttribute("erreur", "Contrat introuvable.");
                 } else {
                     Set<Long> checked = new HashSet<>();
                     contract.getCoverages().forEach(g -> checked.add(g.getId()));
                     req.setAttribute("contratModifie", contract);
-                    req.setAttribute("garantiesDisponibles", sortedCoverages(contract.getInsuranceType().getAvailableCoverages()));
+                    req.setAttribute("garantiesDisponibles", CoverageService.toSorted(contract.getInsuranceType().getAvailableCoverages()));
                     req.setAttribute("garantiesCochees", checked);
                 }
             } catch (NumberFormatException ignored) {
@@ -75,13 +79,6 @@ public class AdminContractsServlet extends HttpServlet {
         long id = Long.parseLong(req.getParameter("contractId"));
         contracts.updateCoverages(id, parseIds(req.getParameterValues("coverageIds")));
         req.getSession().setAttribute("adminMessage", "Garanties du contrat mises à jour.");
-    }
-
-    /** Garanties triées par nom, pour un affichage stable. */
-    private static List<Coverage> sortedCoverages(Collection<Coverage> list) {
-        return list.stream()
-            .sorted(Comparator.comparing(Coverage::getName, String.CASE_INSENSITIVE_ORDER))
-            .toList();
     }
 
     /** Convertit les identifiants reçus d'un formulaire (cases à cocher) en ensemble de Long. */
