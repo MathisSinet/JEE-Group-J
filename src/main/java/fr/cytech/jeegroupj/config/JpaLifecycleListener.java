@@ -1,14 +1,11 @@
 package fr.cytech.jeegroupj.config;
 
 import fr.cytech.jeegroupj.service.ContractService;
-
+import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;
 import fr.cytech.jeegroupj.service.InsuranceTypeCatalog;
-
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -16,40 +13,47 @@ import java.util.concurrent.TimeUnit;
 
 @WebListener
 public class JpaLifecycleListener implements ServletContextListener {
-
+    private ServletContext context;
     private ScheduledExecutorService scheduler;
+
+    private void initializeData() {
+        try {
+            DataInitializer.seedIfEmpty();
+            InsuranceTypeCatalog.refresh(context);
+        } catch (RuntimeException e) {
+            context.log("[ERREUR] Initialisation des données impossible", e);
+        }
+    }
+
+    private void databaseSchedule() {
+        try {
+            ContractService contractService = new ContractService();
+            int count = contractService.expireOutdatedContracts();
+            if (count > 0) {
+                context.log(
+                    count + " contract(s) expired automatically");
+            }
+
+        } catch (Exception exception) {
+            context.log("Contract expiration check failed", exception);
+        }
+    }
 
     @Override
     public void contextInitialized(ServletContextEvent sce) {
         JpaUtil.init();
-        try {
-            DataInitializer.seedIfEmpty();
-            InsuranceTypeCatalog.refresh(sce.getServletContext());
-        } catch (RuntimeException e) {
-            Logger.getLogger(JpaLifecycleListener.class.getName())
-                .log(Level.SEVERE, "Initialisation des données impossible", e);
-        }
+        this.context = sce.getServletContext();
+        initializeData();
         scheduler = Executors.newSingleThreadScheduledExecutor();
-        scheduler.scheduleWithFixedDelay(() -> {
-            try {
-                ContractService contractService = new ContractService();
-                int count = contractService.expireOutdatedContracts();
-                if (count > 0) {
-                    sce.getServletContext().log(
-                        count + " contract(s) expired automatically");
-                }
-
-            } catch (Exception exception) {
-                sce.getServletContext().log("Contract expiration check failed", exception);
-            }
-        }, 0, 1, TimeUnit.HOURS);
+        scheduler.scheduleWithFixedDelay(this::databaseSchedule, 0, 1, TimeUnit.HOURS);
     }
 
     @Override
     public void contextDestroyed(ServletContextEvent event) {
         if (scheduler != null) {
             scheduler.shutdownNow();
-            try {scheduler.awaitTermination(5, TimeUnit.SECONDS);
+            try {
+                scheduler.awaitTermination(5, TimeUnit.SECONDS);
             } catch (InterruptedException exception) {
                 Thread.currentThread().interrupt();
             }
