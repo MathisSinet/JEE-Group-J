@@ -69,27 +69,25 @@ public class AgentServlet extends HttpServlet {
                             String term = q.toLowerCase();
                             all = all.stream().filter(c -> (c.getId() + " " + c.getContract().getContractNumber() + " " + c.getContract().getUser().getFirstname() + " " + c.getContract().getUser().getLastname()).toLowerCase().contains(term)).toList();
                         }
-                        if (status != null && !status.isBlank()) all = all.stream().filter(c -> c.getStatus().name().equals(status)).toList();
-                        if (type != null && !type.isBlank()) all = all.stream().filter(c -> c.getClaimType().getId().toString().equals(type)).toList();
+                        if (status != null && !status.isBlank())
+                            all = all.stream().filter(c -> c.getStatus().name().equals(status)).toList();
+                        if (type != null && !type.isBlank())
+                            all = all.stream().filter(c -> c.getClaimType().getId().toString().equals(type)).toList();
                         request.setAttribute("sinistres", all);
                         request.setAttribute("typesSinistre", claimTypes.findAll());
                         request.setAttribute("statutsSinistre", ClaimStatus.values());
                         view = "sinistres.jsp";
                     } else {
                         Claim claim = claims.findAllWithRelations().stream().filter(c -> c.getId().equals(parseId(request.getParameter("id")))).findFirst().orElse(null);
-                        if (claim == null) { response.sendError(404); return; }
+                        if (claim == null) {
+                            response.sendError(404);
+                            return;
+                        }
                         request.setAttribute("sinistre", claim);
                         request.setAttribute("statutsSinistre", ClaimStatus.values());
                         request.setAttribute("commentaires", comments.findByClaimId(claim.getId()));
                         view = "sinistre-traitement.jsp";
                     }
-                }
-                case "/garanties" -> {
-                    request.setAttribute("garanties", coverages.findAll());
-                    request.setAttribute("contrats", contracts.findAllWithRelations());
-                    request.setAttribute("statutsContrat", ContractStatus.values());
-                    request.setAttribute("types", insuranceTypes.findAll());
-                    view = "garanties.jsp";
                 }
                 case "/paiements" -> {
                     List<Payment> all = payments.findAllWithRelations();
@@ -127,8 +125,6 @@ public class AgentServlet extends HttpServlet {
                 case "/contrats/modifier" -> saveContract(request, true);
                 case "/sinistres/traitement" -> updateClaim(request);
                 case "/paiements" -> createPayment(request);
-                case "/garanties" -> createCoverage(request);
-                case "/garanties/associer" -> associateCoverage(request);
                 case "/sinistres/commentaire" -> createComment(request);
                 default -> { response.sendError(404); return; }
             }
@@ -197,14 +193,6 @@ public class AgentServlet extends HttpServlet {
         LocalDate date = LocalDate.parse(req.getParameter("datePaiement"));
         payments.create(new BigDecimal(req.getParameter("montant")), date,
             PaymentMethod.valueOf(req.getParameter("mode")), parseId(req.getParameter("contratId")));
-    }
-
-    private void createCoverage(HttpServletRequest req) {
-        coverages.save(new Coverage(req.getParameter("nom"), req.getParameter("description") == null ? "" : req.getParameter("description")));
-    }
-
-    private void associateCoverage(HttpServletRequest req) {
-        contracts.associateCoverage(parseId(req.getParameter("contratId")), parseId(req.getParameter("garantieId")));
     }
 
     private void setStatistics(HttpServletRequest req) {
