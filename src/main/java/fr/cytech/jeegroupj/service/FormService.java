@@ -7,7 +7,9 @@ import java.nio.file.LinkOption;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
@@ -91,6 +93,20 @@ public class FormService {
     public static long parseInteger(Map<String, String> params, String paramName)
         throws FormException {
         return parseInteger(params, paramName, Long.MIN_VALUE, Long.MAX_VALUE);
+    }
+
+    public static Set<Long> parseIntegers(String[] values)
+        throws FormException {
+        Set<Long> ids = new LinkedHashSet<>();
+        if (values == null) return ids;
+        for (String value : values) {
+            try {
+                ids.add(Long.valueOf(value));
+            } catch (NumberFormatException e) {
+                throw new FormException("Identifiant invalide.");
+            }
+        }
+        return ids;
     }
 
     public static BigDecimal parseBigDecimal(Map<String, String> params, String paramName, BigDecimal min, BigDecimal max)

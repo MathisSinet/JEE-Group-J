@@ -401,4 +401,8 @@ public class ContractService {
     public List<Contract> allContracts() {
         return new ContractDAO().findAll();
     }
+
+    public long countByInsuranceType(Long insuranceTypeId) {
+        return contractDAO.findByInsuranceType(insuranceTypeId).size();
+    }
 }
