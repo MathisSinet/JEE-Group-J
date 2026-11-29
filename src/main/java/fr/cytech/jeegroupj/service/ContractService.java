@@ -405,4 +405,8 @@ public class ContractService {
     public long countByInsuranceType(Long insuranceTypeId) {
         return contractDAO.findByInsuranceType(insuranceTypeId).size();
     }
+
+    public long countByCoverage(Long coverageId) {
+        return contractDAO.countByCoverage(coverageId);
+    }
 }

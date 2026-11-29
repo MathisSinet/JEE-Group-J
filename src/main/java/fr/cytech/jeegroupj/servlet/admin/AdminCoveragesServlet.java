@@ -2,6 +2,8 @@ package fr.cytech.jeegroupj.servlet.admin;
 
 import fr.cytech.jeegroupj.dao.CoverageDAO;
 import fr.cytech.jeegroupj.model.Coverage;
+import fr.cytech.jeegroupj.service.CoverageService;
+import fr.cytech.jeegroupj.service.FormException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -9,9 +11,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
-import java.util.Collection;
-import java.util.Comparator;
-import java.util.List;
 
 @WebServlet(name = "adminCoveragesServlet", urlPatterns = "/admin/garanties")
 public class AdminCoveragesServlet extends HttpServlet {
@@ -22,7 +21,7 @@ public class AdminCoveragesServlet extends HttpServlet {
         req.setAttribute("adminMessage", req.getSession().getAttribute("adminMessage"));
         req.getSession().removeAttribute("adminMessage");
 
-        req.setAttribute("garanties", sortedCoverages(coverages.findAll()));
+        req.setAttribute("garanties", CoverageService.toSorted(CoverageService.all()));
         req.setAttribute("compteurs", coverages.countContractsByCoverage());
         String id = req.getParameter("edit");
         if (id != null && !id.isBlank()) {
@@ -42,48 +41,11 @@ public class AdminCoveragesServlet extends HttpServlet {
         req.setCharacterEncoding("UTF-8");
         String destination = "/admin/garanties";
         try {
-            if ("delete".equals(req.getParameter("action"))) deleteCoverage(req);
-            else saveCoverage(req);
-        } catch (IllegalArgumentException | IllegalStateException e) {
+            if ("delete".equals(req.getParameter("action"))) CoverageService.deleteCoverage(req);
+            else CoverageService.saveCoverage(req);
+        } catch (FormException e) {
             req.getSession().setAttribute("adminMessage", e.getMessage());
         }
         resp.sendRedirect(req.getContextPath() + destination);
-    }
-
-    private void saveCoverage(HttpServletRequest req) {
-        String name = req.getParameter("name");
-        String description = req.getParameter("description");
-        if (name == null || name.isBlank() || name.length() > 50 || description == null || description.isBlank() || description.length() > 255) {
-            throw new IllegalArgumentException("Nom (50 caractères maximum) et description (255 caractères maximum) sont obligatoires.");
-        }
-        String id = req.getParameter("id");
-        Long coverageId = (id == null || id.isBlank()) ? null : Long.valueOf(id);
-        if (coverages.nameExists(name.trim(), coverageId)) {
-            throw new IllegalArgumentException("Une garantie portant ce nom existe déjà.");
-        }
-
-        if (coverageId == null) {
-            coverages.save(new Coverage(name.trim(), description.trim()));
-            req.getSession().setAttribute("adminMessage", "Garantie créée.");
-        } else {
-            Coverage coverage = coverages.findById(coverageId);
-            if (coverage == null) throw new IllegalArgumentException("Garantie introuvable.");
-            coverage.setName(name.trim());
-            coverage.setDescription(description.trim());
-            coverages.update(coverage);
-            req.getSession().setAttribute("adminMessage", "Garantie mise à jour.");
-        }
-    }
-
-    private void deleteCoverage(HttpServletRequest req) {
-        coverages.deleteAndDetach(Long.parseLong(req.getParameter("id")));
-        req.getSession().setAttribute("adminMessage", "Garantie supprimée.");
-    }
-
-    /** Garanties triées par nom, pour un affichage stable. */
-    private static List<Coverage> sortedCoverages(Collection<Coverage> list) {
-        return list.stream()
-            .sorted(Comparator.comparing(Coverage::getName, String.CASE_INSENSITIVE_ORDER))
-            .toList();
     }
 }

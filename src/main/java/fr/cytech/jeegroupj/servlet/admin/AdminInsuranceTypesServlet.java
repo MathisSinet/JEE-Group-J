@@ -1,13 +1,11 @@
 package fr.cytech.jeegroupj.servlet.admin;
 
 import fr.cytech.jeegroupj.dao.ContractDAO;
-import fr.cytech.jeegroupj.dao.CoverageDAO;
 import fr.cytech.jeegroupj.dao.InsuranceTypeDAO;
 import fr.cytech.jeegroupj.model.Coverage;
 import fr.cytech.jeegroupj.model.InsuranceType;
 import fr.cytech.jeegroupj.service.CoverageService;
 import fr.cytech.jeegroupj.service.FormException;
-import fr.cytech.jeegroupj.service.InsuranceTypeCatalog;
 import fr.cytech.jeegroupj.service.InsuranceTypeService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -16,12 +14,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
-import java.math.BigDecimal;
-import java.util.Collection;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -38,10 +32,10 @@ public class AdminInsuranceTypesServlet extends HttpServlet {
 
         List<InsuranceType> types = InsuranceTypeService.allWithCoverages();
         Map<Long, List<Coverage>> coveragesByType = new HashMap<>();
-        for (InsuranceType t : types) coveragesByType.put(t.getId(), sortedCoverages(t.getAvailableCoverages()));
+        for (InsuranceType t : types) coveragesByType.put(t.getId(), CoverageService.toSorted(t.getAvailableCoverages()));
         req.setAttribute("typesAssurance", types);
         req.setAttribute("garantiesParType", coveragesByType);
-        req.setAttribute("garanties", sortedCoverages(CoverageService.all()));
+        req.setAttribute("garanties", CoverageService.toSorted(CoverageService.all()));
 
         Set<Long> checked = new HashSet<>();
         String id = req.getParameter("edit");
@@ -73,12 +67,5 @@ public class AdminInsuranceTypesServlet extends HttpServlet {
             req.getSession().setAttribute("adminMessage", e.getMessage());
         }
         resp.sendRedirect(req.getContextPath() + destination);
-    }
-
-    /** Garanties triées par nom, pour un affichage stable. */
-    private static List<Coverage> sortedCoverages(Collection<Coverage> list) {
-        return list.stream()
-            .sorted(Comparator.comparing(Coverage::getName, String.CASE_INSENSITIVE_ORDER))
-            .toList();
     }
 }

@@ -526,7 +526,16 @@ public class ContractDAO extends GenericDAO<Contract> {
         });
     }
 
-
+    public long countByCoverage(Long coverageId) {
+        String jpql = "SELECT COUNT(c) FROM Contract c " +
+            "JOIN c.coverages cov " +
+            "WHERE cov.id = :id";
+        try (EntityManager em = JpaUtil.getEntityManager()) {
+            return em.createQuery(jpql, Long.class)
+                .setParameter("id", coverageId)
+                .getSingleResult();
+        }
+    }
 }
 
 
