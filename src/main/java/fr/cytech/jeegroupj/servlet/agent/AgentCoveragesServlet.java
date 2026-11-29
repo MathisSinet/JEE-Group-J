@@ -14,7 +14,7 @@ import java.io.IOException;
 
 @WebServlet(name = "agentCoveragesServlet", urlPatterns = "/agent/garanties")
 public class AgentCoveragesServlet extends HttpServlet {
-    private static final String JSP = "/WEB-INF/views/agent/garanties";
+    private static final String JSP = "/WEB-INF/views/agent/garanties.jsp";
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {

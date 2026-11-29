@@ -41,15 +41,11 @@ import jakarta.servlet.http.HttpServletResponse;
 /** Database backed routes for the agent area. */
 @WebServlet(name = "agentServlet", urlPatterns = "/agent/*")
 public class AgentServlet extends HttpServlet {
-    private final UserDAO users = new UserDAO();
     private final ContractDAO contracts = new ContractDAO();
     private final ClaimDAO claims = new ClaimDAO();
     private final ClaimTypeDAO claimTypes = new ClaimTypeDAO();
     private final ClaimCommentDAO comments = new ClaimCommentDAO();
     private final PaymentDAO payments = new PaymentDAO();
-    private final CoverageDAO coverages = new CoverageDAO();
-    private final InsuranceTypeDAO insuranceTypes = new InsuranceTypeDAO();
-    private final ContractService contractService = new ContractService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -103,10 +99,6 @@ public class AgentServlet extends HttpServlet {
                     request.setAttribute("modesPaiement", PaymentMethod.values());
                     view = "paiements.jsp";
                 }
-                case "/statistiques" -> {
-                    setStatistics(request);
-                    view = "statistiques.jsp";
-                }
                 default -> { response.sendError(HttpServletResponse.SC_NOT_FOUND); return; }
             }
         } catch (RuntimeException e) {
@@ -121,8 +113,6 @@ public class AgentServlet extends HttpServlet {
         String path = request.getPathInfo();
         try {
             switch (path == null ? "" : path) {
-                case "/contrats/nouveau" -> saveContract(request, false);
-                case "/contrats/modifier" -> saveContract(request, true);
                 case "/sinistres/traitement" -> updateClaim(request);
                 case "/paiements" -> createPayment(request);
                 case "/sinistres/commentaire" -> createComment(request);
@@ -134,10 +124,6 @@ public class AgentServlet extends HttpServlet {
                 response.sendRedirect(request.getContextPath() + "/agent/sinistres/traitement?id=" + request.getParameter("id"));
                 return;
             }
-            if ("/garanties/associer".equals(path)) {
-                response.sendRedirect(request.getContextPath() + "/agent/garanties");
-                return;
-            }
             doGet(request, response);
             return;
         }
@@ -147,31 +133,6 @@ public class AgentServlet extends HttpServlet {
             : path.startsWith("/sinistres/") ? "/sinistres"
             : path.startsWith("/garanties") ? "/garanties" : "/paiements";
         response.sendRedirect(request.getContextPath() + "/agent" + destination);
-    }
-
-    private void saveContract(HttpServletRequest req, boolean edit) {
-        Contract contract = edit ? contracts.findByIdWithCoverages(parseId(req.getParameter("id"))) : null;
-        User client = users.findById(parseId(req.getParameter("clientId")));
-        InsuranceType type = insuranceTypes.findById(parseId(req.getParameter("typeId")));
-        if (client == null || client.getUserType() != UserType.CLIENT || type == null) throw new IllegalArgumentException();
-        if (!edit) {
-            contractService.createContract(contracts.nextContractNumber(), client.getId(), type.getId(),
-                LocalDate.parse(req.getParameter("startDate")), LocalDate.parse(req.getParameter("endDate")),
-                new BigDecimal(req.getParameter("premium")), req.getParameterValues("garantieIds"));
-            return;
-        }
-        else {
-            contract.setUser(client); contract.setInsuranceType(type);
-            contract.setStartDate(LocalDate.parse(req.getParameter("startDate")));
-            contract.setEndDate(LocalDate.parse(req.getParameter("endDate")));
-            contract.setPremium(new BigDecimal(req.getParameter("premium")));
-            String status = req.getParameter("status");
-            if (status != null) contract.setStatus(ContractStatus.valueOf(status));
-        }
-        Set<Coverage> selected = req.getParameterValues("garantieIds") == null ? Set.of()
-            : java.util.Arrays.stream(req.getParameterValues("garantieIds")).map(this::parseId).map(coverages::findById).filter(java.util.Objects::nonNull).collect(Collectors.toSet());
-        contract.getCoverages().clear(); contract.getCoverages().addAll(selected);
-        contracts.update(contract);
     }
 
     private void updateClaim(HttpServletRequest req) {
@@ -193,34 +154,6 @@ public class AgentServlet extends HttpServlet {
         LocalDate date = LocalDate.parse(req.getParameter("datePaiement"));
         payments.create(new BigDecimal(req.getParameter("montant")), date,
             PaymentMethod.valueOf(req.getParameter("mode")), parseId(req.getParameter("contratId")));
-    }
-
-    private void setStatistics(HttpServletRequest req) {
-        List<User> clients = users.findByType(UserType.CLIENT);
-        List<Contract> allContracts = contracts.findAllWithRelations();
-        List<Payment> allPayments = payments.findAllWithRelations();
-        List<Claim> allClaims = claims.findAllWithRelations();
-        YearMonth now = YearMonth.now();
-        List<String> labels = new ArrayList<>();
-        List<Long> contractCounts = new ArrayList<>();
-        List<Double> premiums = new ArrayList<>();
-        List<Double> compensations = new ArrayList<>();
-        for (int i = 5; i >= 0; i--) {
-            YearMonth month = now.minusMonths(i);
-            labels.add(month.toString());
-            contractCounts.add(allContracts.stream().filter(c -> YearMonth.from(c.getStartDate()).equals(month)).count());
-            premiums.add(allPayments.stream().filter(p -> p.getStatus() == PaymentStatus.DONE && p.getDate() != null && YearMonth.from(p.getDate()).equals(month)).map(Payment::getAmount).mapToDouble(BigDecimal::doubleValue).sum() / 1000d);
-            compensations.add(allClaims.stream().filter(c -> c.getStatus() == ClaimStatus.COMPENSATED && YearMonth.from(c.getDate()).equals(month)).map(Claim::getEstimatedDeductible).mapToDouble(BigDecimal::doubleValue).sum() / 1000d);
-        }
-        req.setAttribute("nbClients", clients.size());
-        req.setAttribute("nbNouveauxClients", 0);
-        req.setAttribute("nbContratsActifs", allContracts.stream().filter(c -> c.getStatus() == ContractStatus.ACTIVE).count());
-        req.setAttribute("nbContratsExpires", allContracts.stream().filter(c -> c.getStatus() == ContractStatus.EXPIRED).count());
-        req.setAttribute("nbContratsResilies", allContracts.stream().filter(c -> c.getStatus() == ContractStatus.TERMINATED).count());
-        req.setAttribute("primesMois", premiums.get(premiums.size() - 1));
-        req.setAttribute("indemnisationsMois", compensations.get(compensations.size() - 1));
-        req.setAttribute("mois", labels); req.setAttribute("serieContrats", contractCounts);
-        req.setAttribute("seriePrimes", premiums); req.setAttribute("serieIndemnisations", compensations);
     }
 
     private Long parseId(String value) {
