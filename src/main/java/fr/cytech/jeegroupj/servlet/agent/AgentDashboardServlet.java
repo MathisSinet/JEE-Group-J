@@ -24,7 +24,10 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 
-@WebServlet(name = "agentDashboardServlet", urlPatterns = "/agent/")
+@WebServlet(name = "agentDashboardServlet", urlPatterns = {
+    "/agent/",
+    "/agent/statistiques"
+})
 public class AgentDashboardServlet extends HttpServlet {
     private static final String JSP = "/WEB-INF/views/agent/statistiques.jsp";
 
