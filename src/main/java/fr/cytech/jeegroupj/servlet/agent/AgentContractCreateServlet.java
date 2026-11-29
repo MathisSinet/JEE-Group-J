@@ -37,20 +37,6 @@ public class AgentContractCreateServlet extends HttpServlet {
         HttpServletResponse response)
         throws ServletException, IOException {
 
-        // Check the current user.
-        User user = SessionService.getUser(request);
-
-        if (user == null) {
-            response.sendRedirect(
-                request.getContextPath() + "/login");
-            return;
-        }
-
-        if (user.getUserType() != UserType.AGENT) {
-            response.sendError(403);
-            return;
-        }
-
         // Retrieve the data required by the form.
         request.setAttribute(
             "clients",

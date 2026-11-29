@@ -25,21 +25,6 @@ public class AgentContractSuspendServlet extends HttpServlet {
         HttpServletResponse response)
         throws ServletException, IOException {
 
-        // Check authentication.
-        User user = SessionService.getUser(request);
-
-        if (user == null) {
-            response.sendRedirect(
-                request.getContextPath() + "/login");
-            return;
-        }
-
-        // Check agent role.
-        if (user.getUserType() != UserType.AGENT) {
-            response.sendError(403);
-            return;
-        }
-
         try {
             // Read the contract identifier.
             Long contractId = Long.parseLong(

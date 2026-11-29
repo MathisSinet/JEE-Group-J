@@ -24,7 +24,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;import fr.cytech.jeegroupj.model.enums.ContractStatus;
 
-@WebServlet("/agent/contrats/modifier")
+@WebServlet(name = "agentContractEditServlet", urlPatterns = "/agent/contrats/modifier")
 public class AgentContractEditServlet extends HttpServlet {
 
     private final ContractService contractService =
@@ -40,21 +40,6 @@ public class AgentContractEditServlet extends HttpServlet {
         HttpServletRequest request,
         HttpServletResponse response)
         throws ServletException, IOException {
-
-        // Check authentication.
-        User user = SessionService.getUser(request);
-
-        if (user == null) {
-            response.sendRedirect(
-                request.getContextPath() + "/login");
-            return;
-        }
-
-        // Check agent role.
-        if (user.getUserType() != UserType.AGENT) {
-            response.sendError(403);
-            return;
-        }
 
         // Read contract ID.
         Long contractId;
