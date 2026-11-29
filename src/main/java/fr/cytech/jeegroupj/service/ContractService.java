@@ -317,7 +317,6 @@ public class ContractService {
         );
     }
 
-
     /**
      * Suspends an existing contract.
      */

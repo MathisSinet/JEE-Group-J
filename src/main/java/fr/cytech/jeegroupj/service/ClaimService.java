@@ -91,4 +91,8 @@ public class ClaimService {
         }
         return new ClaimDAO().findByIdAndUserIdWithDetails(claimId, userId);
     }
+
+    public static List<Claim> allClaims() {
+        return new ClaimDAO().findAll();
+    }
 }

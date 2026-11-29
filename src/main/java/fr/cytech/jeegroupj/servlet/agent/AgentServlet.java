@@ -41,15 +41,11 @@ import jakarta.servlet.http.HttpServletResponse;
 /** Database backed routes for the agent area. */
 @WebServlet(name = "agentServlet", urlPatterns = "/agent/*")
 public class AgentServlet extends HttpServlet {
-    private final UserDAO users = new UserDAO();
     private final ContractDAO contracts = new ContractDAO();
     private final ClaimDAO claims = new ClaimDAO();
     private final ClaimTypeDAO claimTypes = new ClaimTypeDAO();
     private final ClaimCommentDAO comments = new ClaimCommentDAO();
     private final PaymentDAO payments = new PaymentDAO();
-    private final CoverageDAO coverages = new CoverageDAO();
-    private final InsuranceTypeDAO insuranceTypes = new InsuranceTypeDAO();
-    private final ContractService contractService = new ContractService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -69,27 +65,25 @@ public class AgentServlet extends HttpServlet {
                             String term = q.toLowerCase();
                             all = all.stream().filter(c -> (c.getId() + " " + c.getContract().getContractNumber() + " " + c.getContract().getUser().getFirstname() + " " + c.getContract().getUser().getLastname()).toLowerCase().contains(term)).toList();
                         }
-                        if (status != null && !status.isBlank()) all = all.stream().filter(c -> c.getStatus().name().equals(status)).toList();
-                        if (type != null && !type.isBlank()) all = all.stream().filter(c -> c.getClaimType().getId().toString().equals(type)).toList();
+                        if (status != null && !status.isBlank())
+                            all = all.stream().filter(c -> c.getStatus().name().equals(status)).toList();
+                        if (type != null && !type.isBlank())
+                            all = all.stream().filter(c -> c.getClaimType().getId().toString().equals(type)).toList();
                         request.setAttribute("sinistres", all);
                         request.setAttribute("typesSinistre", claimTypes.findAll());
                         request.setAttribute("statutsSinistre", ClaimStatus.values());
                         view = "sinistres.jsp";
                     } else {
                         Claim claim = claims.findAllWithRelations().stream().filter(c -> c.getId().equals(parseId(request.getParameter("id")))).findFirst().orElse(null);
-                        if (claim == null) { response.sendError(404); return; }
+                        if (claim == null) {
+                            response.sendError(404);
+                            return;
+                        }
                         request.setAttribute("sinistre", claim);
                         request.setAttribute("statutsSinistre", ClaimStatus.values());
                         request.setAttribute("commentaires", comments.findByClaimId(claim.getId()));
                         view = "sinistre-traitement.jsp";
                     }
-                }
-                case "/garanties" -> {
-                    request.setAttribute("garanties", coverages.findAll());
-                    request.setAttribute("contrats", contracts.findAllWithRelations());
-                    request.setAttribute("statutsContrat", ContractStatus.values());
-                    request.setAttribute("types", insuranceTypes.findAll());
-                    view = "garanties.jsp";
                 }
                 case "/paiements" -> {
                     List<Payment> all = payments.findAllWithRelations();
@@ -105,10 +99,6 @@ public class AgentServlet extends HttpServlet {
                     request.setAttribute("modesPaiement", PaymentMethod.values());
                     view = "paiements.jsp";
                 }
-                case "/statistiques" -> {
-                    setStatistics(request);
-                    view = "statistiques.jsp";
-                }
                 default -> { response.sendError(HttpServletResponse.SC_NOT_FOUND); return; }
             }
         } catch (RuntimeException e) {
@@ -123,12 +113,8 @@ public class AgentServlet extends HttpServlet {
         String path = request.getPathInfo();
         try {
             switch (path == null ? "" : path) {
-                case "/contrats/nouveau" -> saveContract(request, false);
-                case "/contrats/modifier" -> saveContract(request, true);
                 case "/sinistres/traitement" -> updateClaim(request);
                 case "/paiements" -> createPayment(request);
-                case "/garanties" -> createCoverage(request);
-                case "/garanties/associer" -> associateCoverage(request);
                 case "/sinistres/commentaire" -> createComment(request);
                 default -> { response.sendError(404); return; }
             }
@@ -136,10 +122,6 @@ public class AgentServlet extends HttpServlet {
             request.setAttribute("erreur", "Les données saisies sont invalides ou l'opération a échoué.");
             if ("/sinistres/commentaire".equals(path)) {
                 response.sendRedirect(request.getContextPath() + "/agent/sinistres/traitement?id=" + request.getParameter("id"));
-                return;
-            }
-            if ("/garanties/associer".equals(path)) {
-                response.sendRedirect(request.getContextPath() + "/agent/garanties");
                 return;
             }
             doGet(request, response);
@@ -151,31 +133,6 @@ public class AgentServlet extends HttpServlet {
             : path.startsWith("/sinistres/") ? "/sinistres"
             : path.startsWith("/garanties") ? "/garanties" : "/paiements";
         response.sendRedirect(request.getContextPath() + "/agent" + destination);
-    }
-
-    private void saveContract(HttpServletRequest req, boolean edit) {
-        Contract contract = edit ? contracts.findByIdWithCoverages(parseId(req.getParameter("id"))) : null;
-        User client = users.findById(parseId(req.getParameter("clientId")));
-        InsuranceType type = insuranceTypes.findById(parseId(req.getParameter("typeId")));
-        if (client == null || client.getUserType() != UserType.CLIENT || type == null) throw new IllegalArgumentException();
-        if (!edit) {
-            contractService.createContract(contracts.nextContractNumber(), client.getId(), type.getId(),
-                LocalDate.parse(req.getParameter("startDate")), LocalDate.parse(req.getParameter("endDate")),
-                new BigDecimal(req.getParameter("premium")), req.getParameterValues("garantieIds"));
-            return;
-        }
-        else {
-            contract.setUser(client); contract.setInsuranceType(type);
-            contract.setStartDate(LocalDate.parse(req.getParameter("startDate")));
-            contract.setEndDate(LocalDate.parse(req.getParameter("endDate")));
-            contract.setPremium(new BigDecimal(req.getParameter("premium")));
-            String status = req.getParameter("status");
-            if (status != null) contract.setStatus(ContractStatus.valueOf(status));
-        }
-        Set<Coverage> selected = req.getParameterValues("garantieIds") == null ? Set.of()
-            : java.util.Arrays.stream(req.getParameterValues("garantieIds")).map(this::parseId).map(coverages::findById).filter(java.util.Objects::nonNull).collect(Collectors.toSet());
-        contract.getCoverages().clear(); contract.getCoverages().addAll(selected);
-        contracts.update(contract);
     }
 
     private void updateClaim(HttpServletRequest req) {
@@ -197,42 +154,6 @@ public class AgentServlet extends HttpServlet {
         LocalDate date = LocalDate.parse(req.getParameter("datePaiement"));
         payments.create(new BigDecimal(req.getParameter("montant")), date,
             PaymentMethod.valueOf(req.getParameter("mode")), parseId(req.getParameter("contratId")));
-    }
-
-    private void createCoverage(HttpServletRequest req) {
-        coverages.save(new Coverage(req.getParameter("nom"), req.getParameter("description") == null ? "" : req.getParameter("description")));
-    }
-
-    private void associateCoverage(HttpServletRequest req) {
-        contracts.associateCoverage(parseId(req.getParameter("contratId")), parseId(req.getParameter("garantieId")));
-    }
-
-    private void setStatistics(HttpServletRequest req) {
-        List<User> clients = users.findByType(UserType.CLIENT);
-        List<Contract> allContracts = contracts.findAllWithRelations();
-        List<Payment> allPayments = payments.findAllWithRelations();
-        List<Claim> allClaims = claims.findAllWithRelations();
-        YearMonth now = YearMonth.now();
-        List<String> labels = new ArrayList<>();
-        List<Long> contractCounts = new ArrayList<>();
-        List<Double> premiums = new ArrayList<>();
-        List<Double> compensations = new ArrayList<>();
-        for (int i = 5; i >= 0; i--) {
-            YearMonth month = now.minusMonths(i);
-            labels.add(month.toString());
-            contractCounts.add(allContracts.stream().filter(c -> YearMonth.from(c.getStartDate()).equals(month)).count());
-            premiums.add(allPayments.stream().filter(p -> p.getStatus() == PaymentStatus.DONE && p.getDate() != null && YearMonth.from(p.getDate()).equals(month)).map(Payment::getAmount).mapToDouble(BigDecimal::doubleValue).sum() / 1000d);
-            compensations.add(allClaims.stream().filter(c -> c.getStatus() == ClaimStatus.COMPENSATED && YearMonth.from(c.getDate()).equals(month)).map(Claim::getEstimatedDeductible).mapToDouble(BigDecimal::doubleValue).sum() / 1000d);
-        }
-        req.setAttribute("nbClients", clients.size());
-        req.setAttribute("nbNouveauxClients", 0);
-        req.setAttribute("nbContratsActifs", allContracts.stream().filter(c -> c.getStatus() == ContractStatus.ACTIVE).count());
-        req.setAttribute("nbContratsExpires", allContracts.stream().filter(c -> c.getStatus() == ContractStatus.EXPIRED).count());
-        req.setAttribute("nbContratsResilies", allContracts.stream().filter(c -> c.getStatus() == ContractStatus.TERMINATED).count());
-        req.setAttribute("primesMois", premiums.get(premiums.size() - 1));
-        req.setAttribute("indemnisationsMois", compensations.get(compensations.size() - 1));
-        req.setAttribute("mois", labels); req.setAttribute("serieContrats", contractCounts);
-        req.setAttribute("seriePrimes", premiums); req.setAttribute("serieIndemnisations", compensations);
     }
 
     private Long parseId(String value) {
