@@ -53,4 +53,8 @@ public class PaymentService {
     public static List<Payment> allPayments() {
         return new PaymentDAO().findAll();
     }
+
+    public static int updateLatePayments() {
+        return new PaymentDAO().updateLatePayments();
+    }
 }
