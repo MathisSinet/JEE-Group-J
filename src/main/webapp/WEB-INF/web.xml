@@ -5,4 +5,10 @@
          version="6.1">
     <request-character-encoding>UTF-8</request-character-encoding>
     <response-character-encoding>UTF-8</response-character-encoding>
+    <servlet-mapping>
+        <!--suppress WebProperties -->
+        <servlet-name>jsp</servlet-name>
+        <url-pattern>*.jsp</url-pattern>
+        <url-pattern>*.jspf</url-pattern>
+    </servlet-mapping>
 </web-app>

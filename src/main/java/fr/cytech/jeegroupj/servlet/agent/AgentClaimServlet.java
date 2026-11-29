@@ -12,7 +12,10 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
 
-@WebServlet(name = "agentClaimServlet", urlPatterns = "/agent/sinistres/*")
+@WebServlet(name = "agentClaimServlet", urlPatterns = {
+    "/agent/sinistres",
+    "/agent/sinistres/*"
+})
 public class AgentClaimServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)

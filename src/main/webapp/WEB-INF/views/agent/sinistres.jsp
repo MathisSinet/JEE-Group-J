@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <c:set var="pageTitle" value="Sinistres" scope="request"/>
 <c:set var="activeMenu" value="sinistres" scope="request"/>
 <!DOCTYPE html>
@@ -9,7 +10,7 @@
 </head>
 <body>
 <div class="ag-app">
-    <%@ include file="/WEB-INF/views/layout/sidebar-agent.jspf" %>
+    <t:sidebar/>
     <main class="ag-main">
         <div class="mb-4">
             <h1 class="h3 fw-bold mb-1">Sinistres</h1>

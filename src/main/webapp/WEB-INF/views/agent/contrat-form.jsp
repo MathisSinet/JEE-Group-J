@@ -1,6 +1,7 @@
 <%--@elvariable id="contrat" type="java.util.List<fr.cytech.jeegroupj.model.Contract>"--%>
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <c:set var="edition" value="${not empty contrat}" scope="request"/>
 <c:set var="pageTitle" value="${edition ? 'Modifier le contrat' : 'Nouveau contrat'}" scope="request"/>
 <c:set var="activeMenu" value="contrats" scope="request"/>
@@ -11,7 +12,7 @@
 </head>
 <body>
 <div class="ag-app">
-    <%@ include file="/WEB-INF/views/layout/sidebar-agent.jspf" %>
+    <t:sidebar/>
 
     <main class="ag-main">
         <nav class="small text-secondary mb-2">

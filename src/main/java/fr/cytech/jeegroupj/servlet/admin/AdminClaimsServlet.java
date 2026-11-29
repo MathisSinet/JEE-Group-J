@@ -15,10 +15,6 @@ public class AdminClaimsServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        req.setAttribute("adminMessage", req.getSession().getAttribute("adminMessage"));
-        req.getSession().removeAttribute("adminMessage");
-
-        req.setAttribute("sinistres", claims.findAllWithRelations());
-        req.getRequestDispatcher("/WEB-INF/views/admin/sinistres.jsp").forward(req, resp);
+        resp.sendRedirect(req.getContextPath() + "/agent/sinistres/");
     }
 }
