@@ -78,6 +78,8 @@ public class Claim {
         return status;
     }
 
+    public void setStatus(ClaimStatus status) { this.status = status; }
+
     public Contract getContract() {
         return contract;
     }

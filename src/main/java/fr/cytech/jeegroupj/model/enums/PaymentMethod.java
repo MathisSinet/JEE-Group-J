@@ -5,6 +5,8 @@ public enum PaymentMethod {
     CHECK,
     TRANSFER;
 
+    public String getCode() { return name(); }
+
     @Override
     public String toString() {
         return switch (this) {

@@ -2,7 +2,11 @@ package fr.cytech.jeegroupj.dao;
 
 import fr.cytech.jeegroupj.config.JpaUtil;
 import fr.cytech.jeegroupj.model.Contract;
+import fr.cytech.jeegroupj.model.Coverage;
+import fr.cytech.jeegroupj.model.User;
+import fr.cytech.jeegroupj.model.InsuranceType;
 import fr.cytech.jeegroupj.model.enums.ContractStatus;
+import fr.cytech.jeegroupj.model.enums.UserType;
 import jakarta.persistence.EntityManager;
 
 import java.util.List;
@@ -10,6 +14,56 @@ import java.util.List;
 public class ContractDAO extends GenericDAO<Contract> {
     public ContractDAO() {
         super(Contract.class);
+    }
+
+    public List<Contract> findAllWithRelations() {
+        EntityManager em = JpaUtil.getEntityManager();
+        try (em) {
+            return em.createQuery("SELECT c FROM Contract c JOIN FETCH c.user JOIN FETCH c.insuranceType ORDER BY c.id DESC", Contract.class)
+                .getResultList();
+        }
+    }
+
+    public Long nextContractNumber() {
+        EntityManager em = JpaUtil.getEntityManager();
+        try (em) {
+            Long max = em.createQuery("SELECT MAX(c.contractNumber) FROM Contract c", Long.class).getSingleResult();
+            return max == null ? 1L : max + 1L;
+        }
+    }
+
+    public Contract create(Long number, java.time.LocalDate start, java.time.LocalDate end,
+                           java.math.BigDecimal premium, Long userId, Long typeId, List<Long> coverageIds) {
+        return executeInTransaction(em -> {
+            User user = em.find(User.class, userId);
+            InsuranceType type = em.find(InsuranceType.class, typeId);
+            if (user == null || user.getUserType() != UserType.CLIENT || type == null) throw new IllegalArgumentException("Client ou type introuvable");
+            Contract contract = new Contract(number, start, end, premium, ContractStatus.PENDING, user, type);
+            if (coverageIds != null) for (Long id : coverageIds) {
+                Coverage coverage = em.find(Coverage.class, id);
+                if (coverage != null) contract.getCoverages().add(coverage);
+            }
+            em.persist(contract);
+            return contract;
+        });
+    }
+
+    public Contract findByIdWithCoverages(Long id) {
+        EntityManager em = JpaUtil.getEntityManager();
+        try (em) {
+            return em.createQuery("SELECT DISTINCT c FROM Contract c LEFT JOIN FETCH c.coverages WHERE c.id = :id", Contract.class)
+                .setParameter("id", id).getSingleResultOrNull();
+        }
+    }
+
+    public void associateCoverage(Long contractId, Long coverageId) {
+        executeInTransaction(em -> {
+            Contract contract = em.find(Contract.class, contractId);
+            Coverage coverage = em.find(Coverage.class, coverageId);
+            if (contract == null || coverage == null) throw new IllegalArgumentException("Contrat ou garantie introuvable");
+            contract.getCoverages().add(coverage);
+            return null;
+        });
     }
 
     /**

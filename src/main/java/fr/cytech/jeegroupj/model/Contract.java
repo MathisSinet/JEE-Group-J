@@ -110,6 +110,20 @@ public class Contract {
         return contractNumber;
     }
 
+    public Long getNumber() { return contractNumber; }
+    public User getClient() { return user; }
+    public InsuranceType getType() { return insuranceType; }
+    public Set<Long> getCoverageIds() {
+        return coverages.stream().map(Coverage::getId).collect(java.util.stream.Collectors.toSet());
+    }
+
+    public void setStartDate(LocalDate startDate) { this.startDate = startDate; }
+    public void setEndDate(LocalDate endDate) { this.endDate = endDate; }
+    public void setPremium(BigDecimal premium) { this.premium = premium; }
+    public void setStatus(ContractStatus status) { this.status = status; }
+    public void setUser(User user) { this.user = user; }
+    public void setInsuranceType(InsuranceType insuranceType) { this.insuranceType = insuranceType; }
+
     public LocalDate getStartDate() {
         return startDate;
     }

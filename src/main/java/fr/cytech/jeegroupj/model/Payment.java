@@ -54,7 +54,7 @@ public class Payment {
     ) {
         this.amount = amount;
         this.date = date;
-        this.dueDate = date;
+        this.dueDate = dueDate;
         this.method = method;
         this.status = status;
         this.contract = contract;

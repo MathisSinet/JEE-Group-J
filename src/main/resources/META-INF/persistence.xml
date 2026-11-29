@@ -13,6 +13,7 @@
         <class>fr.cytech.jeegroupj.model.Payment</class>
         <class>fr.cytech.jeegroupj.model.Claim</class>
         <class>fr.cytech.jeegroupj.model.ClaimType</class>
+        <class>fr.cytech.jeegroupj.model.ClaimComment</class>
         <properties>
             <property name="jakarta.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver"/>
             <property name="jakarta.persistence.jdbc.url" value="jdbc:mysql://localhost:3306/jee_j_db?useUnicode=true&amp;characterEncoding=UTF-8&amp;serverTimezone=UTC"/>

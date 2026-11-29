@@ -25,6 +25,10 @@ public class LoginServlet extends HttpServlet {
         throws ServletException, IOException {
         if (SessionService.exists(request)) {
             User currentUser = UserService.getCurrentUser(request);
+            if (currentUser != null && currentUser.getUserType() == UserType.AGENT) {
+                response.sendRedirect(request.getContextPath() + "/agent/statistiques");
+                return;
+            }
             String destination = currentUser != null && currentUser.getUserType() == UserType.ADMIN
                 ? "/admin/dashboard" : "/client/dashboard";
             response.sendRedirect(request.getContextPath() + destination);
@@ -53,6 +57,10 @@ public class LoginServlet extends HttpServlet {
         }
 
         SessionService.create(req, user);
+        if (user.getUserType() == UserType.AGENT) {
+            resp.sendRedirect(req.getContextPath() + "/agent/statistiques");
+            return;
+        }
         String destination = user.getUserType() == UserType.ADMIN
             ? "/admin/dashboard" : "/client/dashboard";
         resp.sendRedirect(req.getContextPath() + destination);
