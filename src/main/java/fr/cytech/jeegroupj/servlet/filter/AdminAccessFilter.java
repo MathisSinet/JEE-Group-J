@@ -1,4 +1,4 @@
-package fr.cytech.jeegroupj.servlet.admin;
+package fr.cytech.jeegroupj.servlet.filter;
 
 import fr.cytech.jeegroupj.model.User;
 import fr.cytech.jeegroupj.model.enums.UserType;
@@ -29,7 +29,7 @@ public class AdminAccessFilter implements Filter {
             return;
         }
         if (user.getUserType() != UserType.ADMIN) {
-            req.getRequestDispatcher("/WEB-INF/views/error/403.jsp").forward(req, resp);
+            resp.sendRedirect(req.getContextPath() + "/login");
             return;
         }
         req.getSession().setAttribute("utilisateur", user);
