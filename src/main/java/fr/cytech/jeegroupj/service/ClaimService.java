@@ -95,4 +95,16 @@ public class ClaimService {
     public static List<Claim> allClaims() {
         return new ClaimDAO().findAll();
     }
+
+    public static List<Claim> allWithRelations() {
+        return new ClaimDAO().findAllWithRelations();
+    }
+
+    public static Claim getById(Long id) {
+        return new ClaimDAO().findById(id);
+    }
+
+    public static Claim update(Claim claim) {
+        return new ClaimDAO().update(claim);
+    }
 }

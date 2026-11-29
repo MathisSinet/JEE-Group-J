@@ -47,6 +47,7 @@ public class SessionService {
         session.setAttribute("userId", user.getId());
         session.setAttribute("userFirstName", user.getFirstname());
         session.setAttribute("userLastName", user.getLastname());
+        session.setAttribute("userRole", user.getUserType());
     }
 
     /**
