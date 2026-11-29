@@ -25,7 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @WebServlet(name = "agentDashboardServlet", urlPatterns = {
-    "/agent/",
+    "/agent",
     "/agent/statistiques"
 })
 public class AgentDashboardServlet extends HttpServlet {
