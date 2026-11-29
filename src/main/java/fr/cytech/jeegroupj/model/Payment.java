@@ -115,4 +115,17 @@ public class Payment {
     public Contract getContract() {
         return contract;
     }
+
+    public void setDate(LocalDate date) {
+        this.date = date;
+    }
+
+    public void setMethod(PaymentMethod method) {
+        this.method = method;
+    }
+
+    public void setStatus(PaymentStatus status) {
+        this.status = status;
+    }
 }
+

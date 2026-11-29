@@ -31,6 +31,18 @@ public class PaymentDAO extends GenericDAO<Payment> {
         });
     }
 
+    public void recordPayment(Long paymentId, java.time.LocalDate date, PaymentMethod method) {
+        executeInTransaction(em -> {
+            Payment payment = em.find(Payment.class, paymentId);
+            if (payment == null) throw new IllegalArgumentException("Paiement introuvable");
+            if (payment.getStatus() == PaymentStatus.DONE) throw new IllegalStateException("Ce paiement a déjà été enregistré");
+            payment.setDate(date);
+            payment.setMethod(method);
+            payment.setStatus(PaymentStatus.DONE);
+            return payment;
+        });
+    }
+
     public List<Payment> getFromUserId(Long userId, boolean includeContracts) {
         EntityManager entityManager = JpaUtil.getEntityManager();
         try (entityManager) {

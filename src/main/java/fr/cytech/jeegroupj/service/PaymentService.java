@@ -61,4 +61,9 @@ public class PaymentService {
     public static int updateLatePayments() {
         return new PaymentDAO().updateLatePayments();
     }
+
+    public static void recordPayment(Long paymentId, java.time.LocalDate date, fr.cytech.jeegroupj.model.enums.PaymentMethod method) {
+        new PaymentDAO().recordPayment(paymentId, date, method);
+    }
 }
+
