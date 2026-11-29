@@ -4,6 +4,7 @@ import fr.cytech.jeegroupj.dao.UserDAO;
 import fr.cytech.jeegroupj.model.User;
 import fr.cytech.jeegroupj.model.enums.UserType;
 import fr.cytech.jeegroupj.security.PasswordHasher;
+import jakarta.persistence.PersistenceException;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.List;
@@ -201,4 +202,53 @@ public class UserService {
     public static List<User> allUsers() {
         return new UserDAO().findAll();
     }
+
+    public static void deleteUser(HttpServletRequest req)
+        throws FormException {
+        UserDAO userDAO = new UserDAO();
+        ContractService contractService = new ContractService();
+
+        long id = FormService.parseInteger(FormService.convertParameterMap(req.getParameterMap()), "userId");
+        User user = userDAO.findById(id);
+        if (user == null) throw new FormException("Utilisateur introuvable.");
+
+        Long currentId = SessionService.getUserId(req);
+        if (currentId == null || currentId == id) {
+            throw new FormException("Vous ne pouvez pas supprimer votre propre compte.");
+        }
+
+        if (contractService.countContractsFromClient(id) > 0) {
+            throw new FormException("Cet utilisateur possède des contrats et ne peut pas être supprimé.");
+        }
+
+        try {
+            userDAO.delete(user);
+        } catch (PersistenceException e) {
+            throw new FormException("Suppression impossible : cet utilisateur est référencé par d'autres données.");
+        }
+        req.getSession().setAttribute("adminMessage", "Utilisateur supprimé.");
+    }
+
+    public static void updateUserRole(HttpServletRequest req)
+        throws FormException {
+        UserDAO userDAO = new UserDAO();
+
+        Map<String, String> parameters = FormService.convertParameterMap(req.getParameterMap());
+        long id = FormService.parseInteger(parameters, "userId");
+
+        UserType type = FormService.parseEnum(parameters, "userType", UserType.class);
+
+        User user = userDAO.findById(id);
+        if (user == null) throw new FormException("Utilisateur introuvable.");
+
+        Long currentId = SessionService.getUserId(req);
+        if (currentId == null || currentId == id) {
+            throw new FormException("Vous ne pouvez pas modifier votre propre rôle.");
+        }
+
+        user.setUserType(type);
+        userDAO.update(user);
+        req.getSession().setAttribute("adminMessage", "Rôle mis à jour.");
+    }
+
 }

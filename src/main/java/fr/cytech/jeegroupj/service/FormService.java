@@ -157,6 +157,17 @@ public class FormService {
         return parseDate(params, paramName, LocalDate.MIN, LocalDate.MAX);
     }
 
+    public static <T extends Enum<T>> T parseEnum(Map<String, String> params, String paramName, Class<T> enumClass)
+        throws FormException {
+        String paramStr = parseParam(params, paramName).toUpperCase();
+        try {
+            return T.valueOf(enumClass, paramStr);
+        }
+        catch (IllegalArgumentException e) {
+            throw new FormException(paramName,  "Valeur invalide");
+        }
+    }
+
 
     /**
      * Checks if the given string matches the given regex pattern
