@@ -85,20 +85,6 @@ public class AgentServlet extends HttpServlet {
                         view = "sinistre-traitement.jsp";
                     }
                 }
-                case "/paiements" -> {
-                    List<Payment> all = payments.findAllWithRelations();
-                    String q = request.getParameter("q");
-                    String status = request.getParameter("statut");
-                    if (q != null && !q.isBlank()) {
-                        String term = q.toLowerCase();
-                        all = all.stream().filter(p -> (p.getContract().getContractNumber() + " " + p.getContract().getUser().getFirstname() + " " + p.getContract().getUser().getLastname()).toLowerCase().contains(term)).toList();
-                    }
-                    if (status != null && !status.isBlank()) all = all.stream().filter(p -> p.getStatus().name().equals(status)).toList();
-                    request.setAttribute("paiements", all);
-                    request.setAttribute("contrats", contracts.findAllWithRelations());
-                    request.setAttribute("modesPaiement", PaymentMethod.values());
-                    view = "paiements.jsp";
-                }
                 default -> { response.sendError(HttpServletResponse.SC_NOT_FOUND); return; }
             }
         } catch (RuntimeException e) {
@@ -114,7 +100,6 @@ public class AgentServlet extends HttpServlet {
         try {
             switch (path == null ? "" : path) {
                 case "/sinistres/traitement" -> updateClaim(request);
-                case "/paiements" -> createPayment(request);
                 case "/sinistres/commentaire" -> createComment(request);
                 default -> { response.sendError(404); return; }
             }
@@ -127,11 +112,7 @@ public class AgentServlet extends HttpServlet {
             doGet(request, response);
             return;
         }
-        String destination = path.startsWith("/contrats/") ? "/contrats"
-            : "/sinistres/traitement".equals(path) || "/sinistres/commentaire".equals(path)
-                ? "/sinistres/traitement?id=" + request.getParameter("id")
-            : path.startsWith("/sinistres/") ? "/sinistres"
-            : path.startsWith("/garanties") ? "/garanties" : "/paiements";
+        String destination = "/sinistres/traitement?id=" + request.getParameter("id");
         response.sendRedirect(request.getContextPath() + "/agent" + destination);
     }
 
@@ -148,12 +129,6 @@ public class AgentServlet extends HttpServlet {
         String content = req.getParameter("commentaire");
         if (claim == null || authorId == null || content == null || content.isBlank()) throw new IllegalArgumentException();
         comments.create(content.trim(), claim.getId(), authorId);
-    }
-
-    private void createPayment(HttpServletRequest req) {
-        LocalDate date = LocalDate.parse(req.getParameter("datePaiement"));
-        payments.create(new BigDecimal(req.getParameter("montant")), date,
-            PaymentMethod.valueOf(req.getParameter("mode")), parseId(req.getParameter("contratId")));
     }
 
     private Long parseId(String value) {
