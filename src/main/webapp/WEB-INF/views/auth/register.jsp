@@ -15,7 +15,13 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="pageTitle" value="Créer un compte"/>
-<%@ include file="/WEB-INF/views/layout/public-header.jspf" %>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <%@ include file="/WEB-INF/views/layout/head.jspf" %>
+</head>
+<body class="ag-body">
+<div class="ag-shell">
 
 <div class="ag-auth" style="flex:1 1 100%">
 
@@ -106,6 +112,8 @@
             </p>
         </form>
     </section>
+
+</div>
 
 </div>
 

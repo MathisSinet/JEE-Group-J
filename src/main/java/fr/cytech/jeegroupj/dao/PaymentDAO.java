@@ -2,6 +2,9 @@ package fr.cytech.jeegroupj.dao;
 
 import fr.cytech.jeegroupj.config.JpaUtil;
 import fr.cytech.jeegroupj.model.Payment;
+import fr.cytech.jeegroupj.model.Contract;
+import fr.cytech.jeegroupj.model.enums.PaymentMethod;
+import fr.cytech.jeegroupj.model.enums.PaymentStatus;
 import jakarta.persistence.EntityManager;
 
 import java.util.List;
@@ -9,6 +12,23 @@ import java.util.List;
 public class PaymentDAO extends GenericDAO<Payment> {
     public PaymentDAO() {
         super(Payment.class);
+    }
+
+    public List<Payment> findAllWithRelations() {
+        EntityManager em = JpaUtil.getEntityManager();
+        try (em) {
+            return em.createQuery("SELECT p FROM Payment p JOIN FETCH p.contract c JOIN FETCH c.user ORDER BY p.dueDate DESC", Payment.class)
+                .getResultList();
+        }
+    }
+
+    public void create(java.math.BigDecimal amount, java.time.LocalDate date, PaymentMethod method, Long contractId) {
+        executeInTransaction(em -> {
+            Contract contract = em.find(Contract.class, contractId);
+            if (contract == null) throw new IllegalArgumentException("Contrat introuvable");
+            em.persist(new Payment(amount, date, date, method, PaymentStatus.DONE, contract));
+            return null;
+        });
     }
 
     public List<Payment> getFromUserId(Long userId, boolean includeContracts) {
