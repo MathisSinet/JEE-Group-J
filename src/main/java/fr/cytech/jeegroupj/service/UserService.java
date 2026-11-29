@@ -6,6 +6,7 @@ import fr.cytech.jeegroupj.model.enums.UserType;
 import fr.cytech.jeegroupj.security.PasswordHasher;
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.List;
 import java.util.Map;
 
 public class UserService {
@@ -195,5 +196,9 @@ public class UserService {
         String passwordHash = PasswordHasher.hash(password);
         user.setPasswordHash(passwordHash);
         return new UserDAO().update(user);
+    }
+
+    public static List<User> allUsers() {
+        return new UserDAO().findAll();
     }
 }

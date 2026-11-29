@@ -397,4 +397,8 @@ public class ContractService {
     public long countActiveContractsFromClient(Long userId) {
         return contractDAO.countByUserIdAndStatus(userId, ContractStatus.ACTIVE);
     }
+
+    public List<Contract> allContracts() {
+        return new ContractDAO().findAll();
+    }
 }
