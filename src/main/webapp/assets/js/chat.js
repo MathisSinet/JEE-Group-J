@@ -50,15 +50,25 @@
             body: JSON.stringify({ message: text })
         })
             .then(function (r) {
-                if (!r.ok) { throw new Error('HTTP ' + r.status); }
-                return r.json();
+                return r.json().catch(function () { return {}; }).then(function (data) {
+                    if (!r.ok) {
+                        var error = new Error(data.erreur || 'HTTP ' + r.status);
+                        error.fromServer = true;
+                        throw error;
+                    }
+                    return data;
+                });
             })
             .then(function (data) {
                 pending.className = 'ag-msg ag-msg--bot';
                 pending.textContent = data.reponse || 'Je n\'ai pas de réponse pour le moment.';
             })
-            .catch(function () {
+            .catch(function (error) {
                 pending.className = 'ag-msg ag-msg--bot';
+                if (error && error.fromServer) {
+                    pending.textContent = error.message;
+                    return;
+                }
                 pending.textContent = 'Désolé, l\'assistant est indisponible pour le moment. Réessayez dans un instant.';
             })
             .then(function () {
