@@ -15,10 +15,6 @@ import java.io.IOException;
 
 @WebServlet("/agent/contrats/suspendre")
 public class AgentContractSuspendServlet extends HttpServlet {
-
-    private final ContractService contractService =
-        new ContractService();
-
     @Override
     protected void doPost(
         HttpServletRequest request,
@@ -32,7 +28,7 @@ public class AgentContractSuspendServlet extends HttpServlet {
 
             // Suspend the contract.
             boolean suspended =
-                contractService.suspendContract(contractId);
+                new ContractService().suspendContract(contractId);
 
             if (!suspended) {
                 response.sendError(404);

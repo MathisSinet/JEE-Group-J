@@ -44,4 +44,10 @@ public class FormException extends Exception {
     public Map<String, String> getErrorMap() {
         return Map.of(attributeName != null ? attributeName : "global", getMessage());
     }
+
+    public String getMessageWithField() {
+        if (getAttributeName() != null)
+            return "Erreur dans le champ " + getAttributeName() + " : " + getMessage();
+        else return getMessage();
+    }
 }

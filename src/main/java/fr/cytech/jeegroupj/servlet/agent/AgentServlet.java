@@ -59,20 +59,6 @@ public class AgentServlet extends HttpServlet {
         String view;
         try {
             switch (path) {
-                case "/clients" -> {
-                    List<User> result = users.findByType(UserType.CLIENT);
-                    List<Contract> clientContracts = contracts.findAllWithRelations();
-                    String q = request.getParameter("q");
-                    if (q != null && !q.isBlank()) {
-                        String term = q.toLowerCase();
-                        result = result.stream().filter(u -> (u.getFirstname() + " " + u.getLastname() + " " + u.getEmail()).toLowerCase().contains(term)).toList();
-                    }
-                    request.setAttribute("clients", result.stream().map(u -> java.util.Map.of(
-                        "id", u.getId(), "firstname", u.getFirstname(), "lastname", u.getLastname(), "email", u.getEmail(),
-                        "activeContracts", clientContracts.stream().filter(c -> c.getUser().getId().equals(u.getId()) && c.getStatus() == ContractStatus.ACTIVE).count()
-                    )).toList());
-                    view = "clients.jsp";
-                }
                 case "/sinistres", "/sinistres/traitement" -> {
                     List<Claim> all = claims.findAllWithRelations();
                     if (path.equals("/sinistres")) {

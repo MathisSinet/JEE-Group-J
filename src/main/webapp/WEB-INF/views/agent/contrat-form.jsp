@@ -1,3 +1,4 @@
+<%--@elvariable id="contrat" type="java.util.List<fr.cytech.jeegroupj.model.Contract>"--%>
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="edition" value="${not empty contrat}" scope="request"/>

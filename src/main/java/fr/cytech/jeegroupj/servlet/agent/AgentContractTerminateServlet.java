@@ -16,10 +16,6 @@ import java.io.IOException;
 
 @WebServlet("/agent/contrats/resilier")
 public class AgentContractTerminateServlet extends HttpServlet {
-
-    private final ContractService contractService =
-        new ContractService();
-
     @Override
     protected void doPost(
         HttpServletRequest request,
@@ -31,7 +27,7 @@ public class AgentContractTerminateServlet extends HttpServlet {
                 request.getParameter("id"));
 
             boolean terminated =
-                contractService.terminateContract(contractId);
+                new ContractService().terminateContract(contractId);
 
             if (!terminated) {
                 response.sendError(404);

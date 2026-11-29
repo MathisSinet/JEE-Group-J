@@ -5,15 +5,12 @@ import fr.cytech.jeegroupj.dao.InsuranceTypeDAO;
 import fr.cytech.jeegroupj.dao.CoverageDAO;
 import fr.cytech.jeegroupj.model.User;
 import fr.cytech.jeegroupj.model.enums.UserType;
-import fr.cytech.jeegroupj.service.SessionService;
-
+import fr.cytech.jeegroupj.service.*;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-
-import fr.cytech.jeegroupj.service.ContractService;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -23,37 +20,18 @@ import java.io.IOException;
 
 @WebServlet("/agent/contrats/nouveau")
 public class AgentContractCreateServlet extends HttpServlet {
-
-    private final UserDAO userDAO = new UserDAO();
-    private final InsuranceTypeDAO insuranceTypeDAO =
-        new InsuranceTypeDAO();
-    private final CoverageDAO coverageDAO = new CoverageDAO();
-    private final ContractService contractService =
-        new ContractService();
+    private static final String JSP = "/WEB-INF/views/agent/contrat-form.jsp";
 
     @Override
-    protected void doGet(
-        HttpServletRequest request,
-        HttpServletResponse response)
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
         throws ServletException, IOException {
 
         // Retrieve the data required by the form.
-        request.setAttribute(
-            "clients",
-            userDAO.findByType(UserType.CLIENT));
-
-        request.setAttribute(
-            "types",
-            insuranceTypeDAO.findAll());
-
-        request.setAttribute(
-            "coverages",
-            coverageDAO.findAll());
-
+        request.setAttribute("clients", UserService.allOfRole(UserType.CLIENT));
+        request.setAttribute("types", InsuranceTypeService.all());
+        request.setAttribute( "coverages", CoverageService.all());
         // Display the form.
-        request.getRequestDispatcher(
-            "/WEB-INF/views/agent/contrat-form.jsp"
-        ).forward(request, response);
+        request.getRequestDispatcher(JSP).forward(request, response);
     }
 
 
@@ -62,20 +40,6 @@ public class AgentContractCreateServlet extends HttpServlet {
         HttpServletRequest request,
         HttpServletResponse response)
         throws ServletException, IOException {
-
-        // Check authentication and permissions.
-        User user = SessionService.getUser(request);
-
-        if (user == null) {
-            response.sendRedirect(
-                request.getContextPath() + "/login");
-            return;
-        }
-
-        if (user.getUserType() != UserType.AGENT) {
-            response.sendError(403);
-            return;
-        }
 
         try {
             // Read form parameters.
@@ -110,7 +74,7 @@ public class AgentContractCreateServlet extends HttpServlet {
             String[] coverageIds =
                 request.getParameterValues("coverageIds");
             // Save the new contract.
-            contractService.createContract(
+            new ContractService().createContract(
                 contractNumber,
                 clientId,
                 typeId,
@@ -122,18 +86,15 @@ public class AgentContractCreateServlet extends HttpServlet {
             // Return to the contract list.
             response.sendRedirect(
                 request.getContextPath() + "/agent/contrats");
-        } catch (IllegalArgumentException
-                 | DateTimeParseException exception) {
+        } catch (Exception e) {
             request.setAttribute(
                 "erreur",
                 "Impossible de créer le contrat : "
-                    + exception.getMessage());
+                    + e.getMessage());
 
             // Display the form again with the error.
             doGet(request, response);
         }
     }
-
-
 }
 

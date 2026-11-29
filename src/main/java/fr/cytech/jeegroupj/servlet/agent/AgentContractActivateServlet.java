@@ -16,10 +16,6 @@ import java.io.IOException;
 
 @WebServlet("/agent/contrats/activer")
 public class AgentContractActivateServlet extends HttpServlet {
-
-    private final ContractService contractService =
-        new ContractService();
-
     @Override
     protected void doPost(
         HttpServletRequest request,
@@ -31,7 +27,7 @@ public class AgentContractActivateServlet extends HttpServlet {
                 request.getParameter("id"));
 
             boolean activated =
-                contractService.activateContract(contractId);
+                new ContractService().activateContract(contractId);
 
             if (!activated) {
                 response.sendError(404);

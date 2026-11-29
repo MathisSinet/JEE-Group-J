@@ -403,6 +403,8 @@ public class ContractService {
         return new ContractDAO().findAllWithCoverages();
     }
 
+    public List<Contract> allWithRelations() { return contractDAO.findAllWithRelations(); }
+
     public long countByInsuranceType(Long insuranceTypeId) {
         return contractDAO.findByInsuranceType(insuranceTypeId).size();
     }

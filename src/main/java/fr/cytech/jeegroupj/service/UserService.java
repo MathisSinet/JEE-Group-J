@@ -203,6 +203,10 @@ public class UserService {
         return new UserDAO().findAll();
     }
 
+    public static List<User> allOfRole(UserType role) {
+        return new UserDAO().findByType(role);
+    }
+
     public static void deleteUser(HttpServletRequest req)
         throws FormException {
         UserDAO userDAO = new UserDAO();
