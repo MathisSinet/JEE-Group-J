@@ -7,7 +7,9 @@ import java.nio.file.LinkOption;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
@@ -93,6 +95,20 @@ public class FormService {
         return parseInteger(params, paramName, Long.MIN_VALUE, Long.MAX_VALUE);
     }
 
+    public static Set<Long> parseIntegers(String[] values)
+        throws FormException {
+        Set<Long> ids = new LinkedHashSet<>();
+        if (values == null) return ids;
+        for (String value : values) {
+            try {
+                ids.add(Long.valueOf(value));
+            } catch (NumberFormatException e) {
+                throw new FormException("Identifiant invalide.");
+            }
+        }
+        return ids;
+    }
+
     public static BigDecimal parseBigDecimal(Map<String, String> params, String paramName, BigDecimal min, BigDecimal max)
         throws FormException {
         String paramStr = parseParam(params, paramName);
@@ -155,6 +171,17 @@ public class FormService {
     public static LocalDate parseDate(Map<String, String> params, String paramName)
         throws FormException {
         return parseDate(params, paramName, LocalDate.MIN, LocalDate.MAX);
+    }
+
+    public static <T extends Enum<T>> T parseEnum(Map<String, String> params, String paramName, Class<T> enumClass)
+        throws FormException {
+        String paramStr = parseParam(params, paramName).toUpperCase();
+        try {
+            return T.valueOf(enumClass, paramStr);
+        }
+        catch (IllegalArgumentException e) {
+            throw new FormException(paramName,  "Valeur invalide");
+        }
     }
 
 

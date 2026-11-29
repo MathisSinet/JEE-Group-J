@@ -16,35 +16,18 @@ import java.io.IOException;
 
 @WebServlet("/agent/contrats/activer")
 public class AgentContractActivateServlet extends HttpServlet {
-
-    private final ContractService contractService =
-        new ContractService();
-
     @Override
     protected void doPost(
         HttpServletRequest request,
         HttpServletResponse response)
         throws ServletException, IOException {
 
-        User user = SessionService.getUser(request);
-
-        if (user == null) {
-            response.sendRedirect(
-                request.getContextPath() + "/login");
-            return;
-        }
-
-        if (user.getUserType() != UserType.AGENT) {
-            response.sendError(403);
-            return;
-        }
-
         try {
             Long contractId = Long.parseLong(
                 request.getParameter("id"));
 
             boolean activated =
-                contractService.activateContract(contractId);
+                new ContractService().activateContract(contractId);
 
             if (!activated) {
                 response.sendError(404);

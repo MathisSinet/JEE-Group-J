@@ -15,30 +15,11 @@ import java.io.IOException;
 
 @WebServlet("/agent/contrats/suspendre")
 public class AgentContractSuspendServlet extends HttpServlet {
-
-    private final ContractService contractService =
-        new ContractService();
-
     @Override
     protected void doPost(
         HttpServletRequest request,
         HttpServletResponse response)
         throws ServletException, IOException {
-
-        // Check authentication.
-        User user = SessionService.getUser(request);
-
-        if (user == null) {
-            response.sendRedirect(
-                request.getContextPath() + "/login");
-            return;
-        }
-
-        // Check agent role.
-        if (user.getUserType() != UserType.AGENT) {
-            response.sendError(403);
-            return;
-        }
 
         try {
             // Read the contract identifier.
@@ -47,7 +28,7 @@ public class AgentContractSuspendServlet extends HttpServlet {
 
             // Suspend the contract.
             boolean suspended =
-                contractService.suspendContract(contractId);
+                new ContractService().suspendContract(contractId);
 
             if (!suspended) {
                 response.sendError(404);

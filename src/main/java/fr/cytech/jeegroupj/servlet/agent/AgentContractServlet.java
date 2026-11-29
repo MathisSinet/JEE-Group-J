@@ -13,7 +13,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
-@WebServlet("/agent/contrats")
+@WebServlet(name = "agentContractServlet", urlPatterns = "/agent/contrats")
 public class AgentContractServlet extends HttpServlet {
 
     private final ContractService contractService =
@@ -24,22 +24,6 @@ public class AgentContractServlet extends HttpServlet {
         HttpServletRequest request,
         HttpServletResponse response)
         throws ServletException, IOException {
-
-        // Check authentication.
-        User user = SessionService.getUser(request);
-
-        if (user == null) {
-            response.sendRedirect(
-                request.getContextPath() + "/login");
-            return;
-        }
-
-        // Check the user's role.
-        if (user.getUserType() != UserType.AGENT) {
-            response.sendError(403);
-            return;
-        }
-
 
 // Read filters from the request.
         String query = request.getParameter("q");

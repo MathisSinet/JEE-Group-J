@@ -49,4 +49,12 @@ public class PaymentService {
         if (payment == null) return null;
         return PaymentDTO.fromPayment(payment, payment.getContract());
     }
+
+    public static List<Payment> allPayments() {
+        return new PaymentDAO().findAll();
+    }
+
+    public static int updateLatePayments() {
+        return new PaymentDAO().updateLatePayments();
+    }
 }

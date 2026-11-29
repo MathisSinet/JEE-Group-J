@@ -1,14 +1,14 @@
 package fr.cytech.jeegroupj.servlet.admin;
 
-import fr.cytech.jeegroupj.dao.ContractDAO;
-import fr.cytech.jeegroupj.dao.InsuranceTypeDAO;
-import fr.cytech.jeegroupj.dao.PaymentDAO;
-import fr.cytech.jeegroupj.dao.UserDAO;
 import fr.cytech.jeegroupj.model.InsuranceType;
 import fr.cytech.jeegroupj.model.User;
 import fr.cytech.jeegroupj.model.enums.ContractStatus;
 import fr.cytech.jeegroupj.model.enums.PaymentStatus;
 import fr.cytech.jeegroupj.model.enums.UserType;
+import fr.cytech.jeegroupj.service.ContractService;
+import fr.cytech.jeegroupj.service.InsuranceTypeService;
+import fr.cytech.jeegroupj.service.PaymentService;
+import fr.cytech.jeegroupj.service.UserService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -30,19 +30,14 @@ import java.util.TreeMap;
 
 @WebServlet(name = "adminDashboardServlet", urlPatterns = "/admin/dashboard")
 public class AdminDashboardServlet extends HttpServlet {
-    private final UserDAO users = new UserDAO();
-    private final InsuranceTypeDAO insuranceTypes = new InsuranceTypeDAO();
-    private final ContractDAO contracts = new ContractDAO();
-    private final PaymentDAO payments = new PaymentDAO();
-
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setAttribute("adminMessage", req.getSession().getAttribute("adminMessage"));
         req.getSession().removeAttribute("adminMessage");
 
-        List<User> allUsers = users.findAll();
-        var allContracts = contracts.findAll();
-        var allPayments = payments.findAll();
+        List<User> allUsers = UserService.allUsers();
+        var allContracts = new ContractService().allContracts();
+        var allPayments = PaymentService.allPayments();
 
         long nbClients = allUsers.stream().filter(u -> u.getUserType() == UserType.CLIENT).count();
 
@@ -57,7 +52,7 @@ public class AdminDashboardServlet extends HttpServlet {
 
         // Clients distincts par type d'assurance
         Map<String, Long> clientsParType = new LinkedHashMap<>();
-        for (InsuranceType type : insuranceTypes.findAll()) {
+        for (InsuranceType type : InsuranceTypeService.all()) {
             long n = allContracts.stream()
                 .filter(c -> c.getInsuranceType() != null && c.getUser() != null
                     && type.getId().equals(c.getInsuranceType().getId()))

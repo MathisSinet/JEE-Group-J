@@ -16,35 +16,18 @@ import java.io.IOException;
 
 @WebServlet("/agent/contrats/resilier")
 public class AgentContractTerminateServlet extends HttpServlet {
-
-    private final ContractService contractService =
-        new ContractService();
-
     @Override
     protected void doPost(
         HttpServletRequest request,
         HttpServletResponse response)
         throws ServletException, IOException {
 
-        User user = SessionService.getUser(request);
-
-        if (user == null) {
-            response.sendRedirect(
-                request.getContextPath() + "/login");
-            return;
-        }
-
-        if (user.getUserType() != UserType.AGENT) {
-            response.sendError(403);
-            return;
-        }
-
         try {
             Long contractId = Long.parseLong(
                 request.getParameter("id"));
 
             boolean terminated =
-                contractService.terminateContract(contractId);
+                new ContractService().terminateContract(contractId);
 
             if (!terminated) {
                 response.sendError(404);

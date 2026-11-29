@@ -13,8 +13,8 @@
             et posez vos questions à l'assistant.
         </p>
         <div class="mt-4 d-flex gap-2 flex-wrap">
-            <a class="btn btn-primary btn-lg" href="${pageContext.request.contextPath}/register">Créer un compte</a>
-            <a class="btn btn-outline-light btn-lg" href="${pageContext.request.contextPath}/login">Se connecter</a>
+            <a class="btn btn-primary btn-lg" href="${ctx}/register">Créer un compte</a>
+            <a class="btn btn-outline-light btn-lg" href="${ctx}/login">Se connecter</a>
         </div>
     </div>
 </section>
@@ -80,7 +80,7 @@
                     Choisir Haddachurance, c'est choisir une assurance très très cher puisqu'on a aucun client
 
                 </p>
-                <a class="btn btn-outline-primary btn-lg mt-3" href="${pageContext.request.contextPath}/register">
+                <a class="btn btn-outline-primary btn-lg mt-3" href="${ctx}/register">
                     <i class="bi bi-person-plus"></i> Créer un compte
                 </a>
             </div>

@@ -68,7 +68,7 @@ public class LoginServlet extends HttpServlet {
             path = "/admin/dashboard";
         }
         else if (user.getUserType() == UserType.AGENT) {
-            path = "/agent/contrats";
+            path = "/agent/";
         }
         else if (user.getUserType() == UserType.CLIENT) {
             path = "/client/dashboard";

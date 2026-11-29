@@ -29,18 +29,6 @@ public class AgentContractRenewServlet extends HttpServlet {
                          HttpServletResponse response)
         throws ServletException, IOException {
 
-        User user = SessionService.getUser(request);
-
-        if (user == null) {
-            response.sendRedirect(request.getContextPath() + "/login");
-            return;
-        }
-
-        if (user.getUserType() != UserType.AGENT) {
-            response.sendError(403);
-            return;
-        }
-
         try {
             Long contractId =
                 Long.parseLong(request.getParameter("id"));

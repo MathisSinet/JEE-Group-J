@@ -69,4 +69,15 @@ public class PaymentDAO extends GenericDAO<Payment> {
                 .getSingleResultOrNull();
         }
     }
+
+    public int updateLatePayments() {
+        try (EntityManager entityManager = JpaUtil.getEntityManager()) {
+            String jpql = "";
+            return entityManager
+                .createQuery("UPDATE Payment p "
+                    + "SET p.status = LATE "
+                    + "WHERE p.status = PENDING AND p.dueDate < CURRENT DATE")
+                .executeUpdate();
+        }
+    }
 }

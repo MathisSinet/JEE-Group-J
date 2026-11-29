@@ -28,6 +28,10 @@ public class ContractService {
 
     private final ContractDAO contractDAO = new ContractDAO();
 
+    public Contract getByIdWithCoverages(Long id) {
+        return contractDAO.findByIdWithAvailableCoverages(id);
+    }
+
     public List<ContractSummary> getContractsByClientId(
         Long userId, String statut) {
 
@@ -88,13 +92,6 @@ public class ContractService {
 
         return contractDAO.findByIdWithDetails(
             contractId, userId);
-    }
-
-    /**
-     * Returns all contracts for the agent view.
-     */
-    public List<Contract> getAllContracts() {
-        return contractDAO.findAll();
     }
 
 
@@ -396,5 +393,23 @@ public class ContractService {
 
     public long countActiveContractsFromClient(Long userId) {
         return contractDAO.countByUserIdAndStatus(userId, ContractStatus.ACTIVE);
+    }
+
+    public List<Contract> allContracts() {
+        return new ContractDAO().findAll();
+    }
+
+    public List<Contract> allContractsWithCoverages() {
+        return new ContractDAO().findAllWithCoverages();
+    }
+
+    public List<Contract> allWithRelations() { return contractDAO.findAllWithRelations(); }
+
+    public long countByInsuranceType(Long insuranceTypeId) {
+        return contractDAO.findByInsuranceType(insuranceTypeId).size();
+    }
+
+    public long countByCoverage(Long coverageId) {
+        return contractDAO.countByCoverage(coverageId);
     }
 }

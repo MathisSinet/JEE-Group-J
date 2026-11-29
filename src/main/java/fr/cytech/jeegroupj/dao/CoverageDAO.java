@@ -56,17 +56,8 @@ public class CoverageDAO extends GenericDAO<Coverage> {
      */
     public void deleteAndDetach(Long coverageId) {
         executeInTransaction(em -> {
-            Coverage coverage = em.find(Coverage.class, coverageId);
+            Coverage coverage = findById(em, coverageId);
             if (coverage == null) throw new IllegalArgumentException("Garantie introuvable.");
-
-            long contracts = em.createQuery(
-                    "SELECT COUNT(c) FROM Contract c JOIN c.coverages g WHERE g.id = :id", Long.class)
-                .setParameter("id", coverageId)
-                .getSingleResult();
-            if (contracts > 0) {
-                throw new IllegalStateException("Cette garantie est utilisée par " + contracts
-                    + " contrat(s) et ne peut pas être supprimée.");
-            }
 
             List<InsuranceType> types = em.createQuery(
                     "SELECT t FROM InsuranceType t JOIN t.availableCoverages g WHERE g.id = :id", InsuranceType.class)
@@ -76,7 +67,7 @@ public class CoverageDAO extends GenericDAO<Coverage> {
                 type.getAvailableCoverages().remove(coverage);
             }
 
-            em.remove(coverage);
+            delete(em, coverage);
             return null;
         });
     }

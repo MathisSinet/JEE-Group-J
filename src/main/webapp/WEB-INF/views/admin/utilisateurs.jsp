@@ -3,6 +3,8 @@
 <c:set var="pageTitle" value="Utilisateurs"/><c:set var="activeMenu" value="utilisateurs"/>
 <%@ include file="/WEB-INF/views/layout/header.jspf" %>
 <%@ include file="/WEB-INF/views/layout/sidebar-admin.jspf" %>
+<%--@elvariable id="adminMessage" type="java.lang.String" --%>
+<%--@elvariable id="utilisateurs" type="java.util.List<fr.cytech.jeegroupj.model.User>" --%>
 <main class="ag-main">
     <header class="ag-page-header"><div><h1>Utilisateurs et rôles</h1><p>Consultez les comptes et attribuez les rôles client, agent ou administrateur.</p></div></header>
     <c:if test="${not empty adminMessage}"><p class="ag-admin-message"><c:out value="${adminMessage}"/></p></c:if>

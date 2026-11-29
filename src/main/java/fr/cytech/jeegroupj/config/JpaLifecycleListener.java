@@ -1,6 +1,7 @@
 package fr.cytech.jeegroupj.config;
 
 import fr.cytech.jeegroupj.service.ContractService;
+import fr.cytech.jeegroupj.service.PaymentService;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
@@ -36,6 +37,16 @@ public class JpaLifecycleListener implements ServletContextListener {
 
         } catch (Exception exception) {
             context.log("Contract expiration check failed", exception);
+        }
+        try {
+            int count = PaymentService.updateLatePayments();
+            if (count > 0) {
+                context.log(
+                    count + " payment(s) became late");
+            }
+
+        } catch (Exception exception) {
+            context.log("Late payment check failed", exception);
         }
     }
 
