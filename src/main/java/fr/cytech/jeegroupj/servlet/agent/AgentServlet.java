@@ -73,33 +73,6 @@ public class AgentServlet extends HttpServlet {
                     )).toList());
                     view = "clients.jsp";
                 }
-                case "/contrats", "/contrats/nouveau", "/contrats/modifier" -> {
-                    List<Contract> all = contracts.findAllWithRelations();
-                    if (path.equals("/contrats")) {
-                        String q = request.getParameter("q");
-                        String status = request.getParameter("statut");
-                        String type = request.getParameter("type");
-                        if (q != null && !q.isBlank()) {
-                            String term = q.toLowerCase();
-                            all = all.stream().filter(c -> (c.getContractNumber() + " " + c.getUser().getFirstname() + " " + c.getUser().getLastname()).toLowerCase().contains(term)).toList();
-                        }
-                        if (status != null && !status.isBlank()) all = all.stream().filter(c -> c.getStatus().name().equals(status)).toList();
-                        if (type != null && !type.isBlank()) all = all.stream().filter(c -> c.getInsuranceType().getId().toString().equals(type)).toList();
-                        request.setAttribute("contrats", all);
-                        view = "contrats.jsp";
-                    } else {
-                        request.setAttribute("clients", users.findByType(UserType.CLIENT));
-                        request.setAttribute("types", insuranceTypes.findAll());
-                        request.setAttribute("garanties", coverages.findAll());
-                        request.setAttribute("statuts", ContractStatus.values());
-                        if (path.endsWith("modifier")) {
-                            Contract contrat = contracts.findByIdWithCoverages(parseId(request.getParameter("id")));
-                            if (contrat == null) { response.sendError(404); return; }
-                            request.setAttribute("contrat", contrat);
-                        }
-                        view = "contrat-form.jsp";
-                    }
-                }
                 case "/sinistres", "/sinistres/traitement" -> {
                     List<Claim> all = claims.findAllWithRelations();
                     if (path.equals("/sinistres")) {
